@@ -35,6 +35,16 @@
 
 ---
 
+## Visual Paper Summaries & Architecture
+
+| Architecture Diagram | X/Twitter One-Image Summary | NeurIPS Conference Poster |
+| :---: | :---: | :---: |
+| ![Architecture](reports/figures/architecture_diagram.png) | ![Twitter Summary](reports/figures/twitter_summary.png) | ![NeurIPS Poster](reports/figures/neurips_poster.png) |
+
+![Benchmark Accuracy](reports/figures/accuracy_comparison.png)
+
+---
+
 ## System & Experimental Architecture
 
 ```mermaid
@@ -73,7 +83,7 @@ flowchart LR
 <!-- AUTO_RESULTS_TABLE_START -->
 | Run ID | Stage | Backbone | Method / Reward | Seed | ProcMath-OOD Pass@1 | GSM-Sym Pass@1 | GSM8K Pass@1 | MATH-500 Pass@1 | MATH-500 Pass@16 | Avg Tokens |
 | :--- | :-: | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| *Awaiting Runs 00–05* | A | — | Untrained Baselines & Controls | — | — | — | — | — | — | — |
+| *Awaiting Runs 01–37* | A | — | — | — | — | — | — | — | — | — |
 <!-- AUTO_RESULTS_TABLE_END -->
 
 ---
