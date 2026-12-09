@@ -1,0 +1,177 @@
+2026-12-09T23:17:28 | INFO | math_rlvr.SMOKE-00 | Starting SMOKE-00 | model=Qwen/Qwen2.5-Math-1.5B | loss=dr_grpo | reward=true_math | scale=none | beta=0.0 | eps=(0.2,0.2) | num_iter=2 | filter_groups=False | seed=42
+2026-12-09T23:18:04 | INFO | math_rlvr.SMOKE-00 | Loaded 32 decontaminated training prompts for SMOKE-00.
+2026-12-09T23:18:35 | INFO | math_rlvr.SMOKE-00 | 
+================ [SMOKE-00 | train_rollout | step=0 | id=rg_fraction_simplification_train_10291_4] ================
+PROMPT:
+Question: Simplify the fraction 16653/29707 to its lowest terms. Give only the simplified fraction as your final answer.
+Please reason step by step, and put your final answer within \boxed{}.
+Solution:
+
+--- COMPLETION ---
+1. First, we need to find the prime factorization of both the numerator and the denominator to identify the greatest common divisor (GCD).
+2. The prime factorization of 16653 is \(3^3 \times 193\), and the prime factorization of 29707 is \(13 \times 37^2\).
+3. Since there are no common prime factors between the numerator and the denominator, the GCD is 1. This means the fraction is already in its simplest form.
+4. Therefore, the fraction 16653/29707 is already simplified to its lowest terms, and the final answer is \boxed{\(\frac{16653}{29707}\)}.
+--- VERDICT --- gold=273/487 | extracted=\(\frac{16653}{29707}\) | correct=True | reward=1.0
+========================================================================================
+2026-12-09T23:18:35 | INFO | math_rlvr.SMOKE-00 | 
+================ [SMOKE-00 | train_rollout | step=0 | id=rg_fraction_simplification_train_10291_4] ================
+PROMPT:
+Question: Simplify the fraction 16653/29707 to its lowest terms. Give only the simplified fraction as your final answer.
+Please reason step by step, and put your final answer within \boxed{}.
+Solution:
+
+--- COMPLETION ---
+- Find the greatest common divisor (GCD) of the numerator and the denominator.
+- Divide both the numerator and the denominator by the GCD.
+- The simplified fraction is the result of the division.
+
+Correct answer: The simplified fraction is \boxed{16653/29707}. Since the GCD of 16653 and 29707 is 1, the fraction is already in its simplest form.
+--- VERDICT --- gold=273/487 | extracted=16653/29707 | correct=True | reward=1.0
+========================================================================================
+2026-12-09T23:18:35 | INFO | math_rlvr.SMOKE-00 | 
+================ [SMOKE-00 | train_rollout | step=0 | id=rg_fraction_simplification_train_10291_4] ================
+PROMPT:
+Question: Simplify the fraction 16653/29707 to its lowest terms. Give only the simplified fraction as your final answer.
+Please reason step by step, and put your final answer within \boxed{}.
+Solution:
+
+--- COMPLETION ---
+1. Since 16653 is a prime number, we can determine that it has no prime factors other than itself and 1. Therefore, \(\frac{16653}{29707}\) is already in its lowest terms.
+
+Final Answer: \(\boxed{\frac{16653}{29707}}\)
+--- VERDICT --- gold=273/487 | extracted=\frac{16653}{29707} | correct=True | reward=1.0
+========================================================================================
+2026-12-09T23:18:35 | INFO | math_rlvr.SMOKE-00 | 
+================ [SMOKE-00 | train_rollout | step=0 | id=rg_fraction_simplification_train_10291_4] ================
+PROMPT:
+Question: Simplify the fraction 16653/29707 to its lowest terms. Give only the simplified fraction as your final answer.
+Please reason step by step, and put your final answer within \boxed{}.
+Solution:
+
+--- COMPLETION ---
+1. Use the Euclidean Algorithm to find the Greatest Common Divisor (GCD) of 16653 and 29707. The GCD of 16653 and 29707 is 19.
+2. Divide both the numerator and the denominator by the GCD to get the simplified fraction.
+$$\frac{16653}{29707} \div \frac{19}{19} = \frac{876}{1563}$$
+Therefore, the simplified fraction is \boxed{\frac{876}{1563}}.
+--- VERDICT --- gold=273/487 | extracted=\frac{876}{1563} | correct=False | reward=0.0
+========================================================================================
+2026-12-09T23:18:43 | INFO | math_rlvr.SMOKE-00 | [STEP 1] loss=-0.1192 grad_norm=0.0365 learning_rate=0.0000 num_tokens=681.0000 completions/mean_length=119.2500 completions/min_length=79.0000 completions/max_length=165.0000 completions/clipped_ratio=0.0000 completions/mean_terminated_length=119.2500 completions/min_terminated_length=79.0000 completions/max_terminated_length=165.0000 rewards/verifiable_accuracy_reward/mean=0.7500 rewards/verifiable_accuracy_reward/std=0.5000 reward=0.7500 reward_std=0.5000 frac_reward_zero_std=0.0000 entropy=0.4667 clip_ratio/low_mean=0.0000 clip_ratio/high_mean=0.0000 clip_ratio/region_mean=0.0000 clip_ratio/low_min=0.0000 clip_ratio/high_max=0.0000 step_time=31.3782 epoch=0.0078 wall_seconds=33.3000 total_rollouts=4 cum_true_acc=0.7500 cum_silent_group_rate=0.0000 filtered_silent_groups=0 gpu_vram_alloc_mb=3046.1000 gpu_vram_peak_mb=3173.6000 gpu_vram_used_mb=4216.0000 gpu_temp_c=49.0000 gpu_util_pct=10.0000
+2026-12-09T23:18:53 | INFO | math_rlvr.SMOKE-00 | [STEP 2] loss=0.1552 grad_norm=0.0558 learning_rate=0.0000 entropy=0.3860 clip_ratio/low_mean=0.0000 clip_ratio/high_mean=0.0000 clip_ratio/region_mean=0.0000 clip_ratio/low_min=0.0000 clip_ratio/high_max=0.0000 step_time=1.3664 epoch=0.0156 wall_seconds=42.9000 total_rollouts=4 cum_true_acc=0.7500 cum_silent_group_rate=0.0000 filtered_silent_groups=0 gpu_vram_alloc_mb=3046.1000 gpu_vram_peak_mb=3182.7000 gpu_vram_used_mb=4228.0000 gpu_temp_c=53.0000 gpu_util_pct=22.0000
+2026-12-09T23:18:58 | INFO | math_rlvr.SMOKE-00 | [STEP 2] train_runtime=49.6111 train_samples_per_second=0.0810 train_steps_per_second=0.0400 total_flos=0.0000 train_loss=0.0180 epoch=0.0156 wall_seconds=47.9000 total_rollouts=4 cum_true_acc=0.7500 cum_silent_group_rate=0.0000 filtered_silent_groups=0 gpu_vram_alloc_mb=3046.1000 gpu_vram_peak_mb=3182.7000 gpu_vram_used_mb=4228.0000 gpu_temp_c=48.0000 gpu_util_pct=25.0000
+2026-12-09T23:19:01 | INFO | math_rlvr.SMOKE-00 | Completed SMOKE-00 in 83.86s -> saved to /mnt/d/AI/training-llms-for-math/checkpoints/SMOKE-00/final
+2026-12-09T23:19:01 | INFO | math_rlvr.SMOKE-00 | Evaluating SMOKE-00 | model=Qwen/Qwen2.5-Math-1.5B | adapter=/mnt/d/AI/training-llms-for-math/checkpoints/SMOKE-00/final | template=qwen_math
+2026-12-09T23:19:48 | INFO | math_rlvr.SMOKE-00 | [SMOKE-00] Greedy Pass@1 on procmath_ood (N=4)...
+2026-12-09T23:20:20 | INFO | math_rlvr.SMOKE-00 | 
+================ [SMOKE-00 | eval:procmath_ood | step=1 | id=rg_polynomial_equations_ood_90000_0] ================
+PROMPT:
+Question: Solve the polynomial equation for real k:
+71 - 64*k**3 = 0
+In solving equations, please follow these instructions:
+1. Provide all answers as comma-separated decimal values. For example: "-0.3773, 0.4005"
+2. For solutions that can be expressed in exact form (like "u = 2 + sqrt(4560)/172" and "u = 2 - sqrt(4560)/172"), convert them to decimal form in your final answer.
+3. If there are no real values that satisfy the equation, report your answer as an empty string: ""
+4. Format your answer based on the number of solutions:
+   - For 1 solution: a single decimal number
+   - For 2 solutions: two comma-separated decimal numbers
+   - For 3 or more solutions: all values as comma-separated decimal numbers
+5. Round all decimal values to 4 decimal places (rounding down when the 5th decimal place is 5 or greater).
+
+Please reason step by step, and put your final answer within \boxed{}.
+Solution:
+
+--- COMPLETION ---
+To solve the polynomial equation 71 - 64*k**3 = 0 for real k, we first isolate k**3:
+64*k**3 = 71
+k**3 = 71/64
+k = (71/64)^(1/3)
+
+Now, we calculate the cube root of 71/64:
+k ≈ 1.0503
+
+Since the equation is a cubic equation, it can have up to three real solutions. However, in this case, the equation has only one real solution, as the other two solutions are complex conjugates.
+
+Therefore, the solution to the polynomial equation is:
+\boxed{1.0503}
+--- VERDICT --- gold=1.0352 | extracted=1.0503 | correct=False | reward=0.0
+========================================================================================
+2026-12-09T23:20:20 | INFO | math_rlvr.SMOKE-00 | 
+================ [SMOKE-00 | eval:procmath_ood | step=2 | id=rg_polynomial_multiplication_ood_90097_0] ================
+PROMPT:
+Question: Simplify this expression: (77*z**2 - 11*z - 88)*(24*z**3 - 17*z**2 - 11*z)
+When performing calculations, please follow these guidelines:
+1. Use ** instead of ^ to represent exponents. For example, write 7*X**2 instead of 7*X^2.
+2. Always include the * symbol for all multiplication operations in your reasoning steps. For example, write `-3*X**3*sin(X) - 9*X**2*cos(X) + 18*X*sin(X) + 18*cos(X) + C` instead of `-3x3sin(x) - 9x2cos(x) + 18xsin(x) + 18cos(x) + C`.
+
+Please reason step by step, and put your final answer within \boxed{}.
+Solution:
+
+--- COMPLETION ---
+First, distribute the terms in the first polynomial across the second polynomial:
+
+(77*z**2)*(24*z**3) - (77*z**2)*(17*z**2) - (77*z**2)*(11*z) - (11*z)*(24*z**3) + (11*z)*(17*z**2) + (11*z)*(11*z) - (88)*(24*z**3) + (88)*(17*z**2) + (88)*(11*z)
+
+Next, simplify each term:
+
+1848*z**5 - 1309*z**4 - 847*z**3 - 264*z**4 + 187*z**3 + 121*z**2 - 2112*z**3 + 1496*z**2 + 968*z
+
+Combine like terms:
+
+1848*z**5 - (1309 + 264)*z**4 - (847 - 187 - 2112)*z**3 + (121 + 1496)*z
+--- VERDICT --- gold=1848*z**5 - 1573*z**4 - 2772*z**3 + 1617*z**2 + 968*z | extracted=None | correct=False | reward=0.0
+========================================================================================
+2026-12-09T23:20:50 | INFO | math_rlvr.SMOKE-00 | 
+================ [SMOKE-00 | eval:procmath_ood | step=3 | id=rg_gcd_ood_90194_0] ================
+PROMPT:
+Question: Find the Greatest Common Divisor (GCD) of these numbers: 885, 66. Give only the GCD as your final answer.
+Please reason step by step, and put your final answer within \boxed{}.
+Solution:
+
+--- COMPLETION ---
+To find the GCD of 885 and 66, we can use the Euclidean algorithm. First, divide the larger number by the smaller number and find the remainder:
+885 ÷ 66 = 13 remainder 27
+Then, replace the larger number with the smaller number and the smaller number with the remainder, and repeat the process:
+66 ÷ 27 = 2 remainder 12
+27 ÷ 12 = 2 remainder 3
+12 ÷ 3 = 4 remainder 0
+When the remainder is 0, the divisor at that step is the GCD. Therefore, the GCD of 885 and 66 is 3.
+--- VERDICT --- gold=3 | extracted=None | correct=False | reward=0.0
+========================================================================================
+2026-12-09T23:20:50 | INFO | math_rlvr.SMOKE-00 | 
+================ [SMOKE-00 | eval:procmath_ood | step=4 | id=rg_lcm_ood_90291_0] ================
+PROMPT:
+Question: Find the Least Common Multiple (LCM) of these numbers: 46, 66
+Please reason step by step, and put your final answer within \boxed{}.
+Solution:
+
+--- COMPLETION ---
+To find the Least Common Multiple (LCM) of 46 and 66, we will follow these steps:
+
+1. **Prime Factorization**:
+   - First, we find the prime factorization of each number.
+
+   For 46:
+   \[
+   46 = 2 \times 23
+   \]
+
+   For 66:
+   \[
+   66 = 2 \times 3 \times 11
+   \]
+
+2. **Identify the Prime Factors**:
+   - List all the prime factors that appear in the factorizations of both numbers. We need to include each prime factor the greatest number of times it appears in any one factorization.
+
+   - The prime factors are: 2, 3, 11, and 23.
+
+3. **Determine the Highest Powers**:
+   - For each prime factor, determine the highest power that appears in the factorizations.
+
+   - For 2: The highest power is \(2^1\) (appears in both 46 and 66).
+   - For 3: The highest power is \(3^1\) (appears only in 66).
+   - For 11
+--- VERDICT --- gold=1518 | extracted=None | correct=False | reward=0.0
+========================================================================================
+2026-12-09T23:20:50 | INFO | math_rlvr.SMOKE-00 | [STEP 0] eval/procmath_ood/pass1=0.0000 eval/procmath_ood/avg_tok=204.5000
+2026-12-09T23:20:50 | INFO | math_rlvr.SMOKE-00 | Saved evaluation summary -> /mnt/c/Users/Happy/Documents/projects/training-llms-for-math/results/evals/SMOKE-00/summary.json
