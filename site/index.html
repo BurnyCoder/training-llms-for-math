@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Training Small LLMs for Math — Interactive Results Explorer</title>
+  <style>
+    :root { --bg: #0b1020; --card: #141c33; --text: #eaf0ff; --muted: #9eb0d6; --accent: #38bdf8; --ok: #34d399; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 20px; }
+    .card { background: var(--card); border: 1px solid #243055; border-radius: 14px; padding: 24px; margin-bottom: 20px; }
+    h1, h2 { margin-top: 0; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #1e2b4d; color: var(--accent); margin-right: 8px; }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge">Preregistered Study</span>
+      <span class="badge">RLVR · SFT · TIR · From-Scratch</span>
+      <span class="badge">Zero Hand-Typed Numbers</span>
+      <h1>Training Small LLMs for Mathematical Reasoning</h1>
+      <p style="color: var(--muted);">
+        Controlled multi-paradigm study comparing <strong>Dr. GRPO</strong>, <strong>DAPO</strong>, <strong>Vanilla GRPO</strong>,
+        <strong>Matched-Compute RFT</strong>, <strong>Spurious-Reward Controls</strong> (<code>random0.5</code> &amp; <code>box_only_format</code>),
+        <strong>SFT Distillation</strong>, <strong>Tool-Integrated Python/SymPy RLVR</strong>, and a <strong>Zero-Contamination 35M From-Scratch Math Transformer</strong>.
+      </p>
+      <p>
+        <strong>Current Status:</strong> Pre-results preregistration locked. Interactive Plotly charts, bootstrap 95% confidence intervals,
+        Pass@k capability curves, and side-by-side concrete model completions vs. ground truth will populate here automatically via
+        <code>math-rlvr build-reports</code> as Runs 00–37 complete.
+      </p>
+      <p>
+        <a href="https://github.com/BurnyCoder/training-llms-for-math">GitHub Repository</a> ·
+        <a href="https://huggingface.co/collections/BurnyCoder/training-llms-for-math-6b19c932bf53a610287a8167">Hugging Face Collection</a>
+      </p>
+    </div>
+  </div>
+</body>
+</html>

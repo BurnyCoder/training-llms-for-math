@@ -1,0 +1,94 @@
+# Global context: Project manifest for the multi-paradigm mathematical reasoning study
+# (RLVR GRPO/Dr. GRPO/DAPO, spurious controls, SFT distillation, Tool-Integrated RLVR,
+# and zero-contamination from-scratch math Transformers). Uses uv with separate CPU core
+# dependencies (Windows local .venv) and Linux CUDA 12.8+ (Blackwell sm_120) GPU extra (WSL2).
+
+[project]
+name = "math-rlvr"
+version = "0.1.0"
+description = "Controlled scientific study of training small LLMs for mathematical reasoning across RLVR, SFT distillation, Tool-Integrated RLVR, and from-scratch controls."
+readme = "README.md"
+authors = [
+    { name = "Libor \"Burny\" Burian", email = "burian.lib@gmail.com" },
+]
+requires-python = ">=3.12,<3.13"
+
+# Core dependencies shared across Windows (reporting, tests, data auditing, dashboard)
+# and WSL2 Linux (GPU training and batched inference).
+dependencies = [
+    "datasets>=3.2.0",
+    "fastapi>=0.115.0",
+    "huggingface-hub>=0.28.0",
+    "latex2sympy2-extended>=1.0.6",
+    "math-verify>=0.7.0",
+    "matplotlib>=3.9.0",
+    "numpy>=2.0.0",
+    "pandas>=2.2.0",
+    "plotly>=5.24.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "python-dotenv>=1.0.1",
+    "pyyaml>=6.0.2",
+    "reasoning-gym>=0.1.20",
+    "rich>=13.9.0",
+    "scipy>=1.14.0",
+    "seaborn>=0.13.2",
+    "sympy>=1.13.3",
+    "tqdm>=4.67.0",
+    "uvicorn>=0.32.0",
+]
+
+# Optional GPU stack installed inside WSL2 Ubuntu (RTX 5070 Laptop GPU, sm_120 Blackwell).
+# Uses PyTorch cu128 wheels pinned via [tool.uv.sources] below.
+[project.optional-dependencies]
+gpu = [
+    "accelerate>=1.3.0",
+    "bitsandbytes>=0.45.0",
+    "peft>=0.14.0",
+    "safetensors>=0.5.0",
+    "torch>=2.7.0",
+    "transformers>=4.51.0",
+    "trl>=0.17.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-cov>=6.0.0",
+    "ruff>=0.9.0",
+]
+
+# Single CLI entrypoint wrapping all modular experiment, eval, dashboard, and reporting phases.
+[project.scripts]
+math-rlvr = "math_rlvr.cli.main:app"
+
+# Explicit PyTorch CUDA 12.8 wheel index providing native sm_120 (Blackwell) kernels on Linux.
+# Source: https://pytorch.org/get-started/locally/
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu128", marker = "sys_platform == 'linux'" },
+]
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/math_rlvr"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]

@@ -1,0 +1,44 @@
+# Local environment secrets and machine-specific paths (never push .env to GitHub)
+.env
+.env.*
+!.env.example
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# Large model weights and optimizer states (uploaded to Hugging Face Collection, not Git)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+checkpoints/
+
+# LaTeX auxiliary build artifacts (keep paper.tex and compiled reports/paper.pdf)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.toc
+*.synctex.gz
+reports/paper.log
+
+# OS and IDE temporary artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+*.swp
