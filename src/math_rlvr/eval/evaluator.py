@@ -162,6 +162,58 @@ def _generate_batch(
     return results
 
 
+def _load_existing_jsonl(path: Path) -> list[dict[str, Any]]:
+    """Load previously completed JSONL evaluation records for safe OS-restart resumption."""
+    if not path.exists():
+        return []
+    rows: list[dict[str, Any]] = []
+    for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.strip():
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    return rows
+
+
+def _summarize_greedy_records(records: list[dict[str, Any]], bench_name: str, is_tir: bool) -> dict[str, Any]:
+    """Compute aggregate Pass@1 (lenient + strict-box), length, taxonomy, and counterfactual metrics."""
+    taxonomy: collections.Counter[str] = collections.Counter(
+        str(r.get("error_category", "unknown")) for r in records
+    )
+    scorable = [r for r in records if r.get("is_correct") is not None]
+    n_correct = sum(1 for r in scorable if r["is_correct"])
+    n_correct_strict = sum(1 for r in scorable if r.get("is_correct_strict_box"))
+    acc = n_correct / len(scorable) if scorable else 0.0
+    acc_strict = n_correct_strict / len(scorable) if scorable else 0.0
+    avg_tok = sum(r.get("completion_tokens", 0) for r in records) / max(1, len(records))
+    trunc_rate = sum(1 for r in records if r.get("hit_max_tokens")) / max(1, len(records))
+    box_rate = sum(1 for r in records if r.get("has_box")) / max(1, len(records))
+    acc_per_1k = acc / max(avg_tok / 1000.0, 1e-6)
+
+    metrics: dict[str, Any] = {
+        "benchmark": bench_name,
+        "n_total": len(records),
+        "n_scorable": len(scorable),
+        "n_correct": n_correct,
+        "pass_at_1_greedy": round(acc, 4),
+        "pass_at_1_strict_box": round(acc_strict, 4),
+        "avg_completion_tokens": round(avg_tok, 1),
+        "acc_per_1k_tokens": round(acc_per_1k, 4),
+        "truncation_rate": round(trunc_rate, 4),
+        "box_format_rate": round(box_rate, 4),
+        "taxonomy": dict(taxonomy),
+    }
+    if is_tir:
+        total_calls = sum(int(r.get("tool_calls", 0)) for r in records)
+        total_errs = sum(int(r.get("tool_errors", 0)) for r in records)
+        metrics["avg_tool_calls"] = round(total_calls / max(1, len(records)), 3)
+        metrics["tool_error_rate"] = round(total_errs / max(1, total_calls), 4)
+    if bench_name == "procmath_counterfactual":
+        metrics["counterfactual_deltas"] = compute_counterfactual_deltas(records)
+    return metrics
+
+
 def _evaluate_benchmark_greedy(
     model: Any,
     tokenizer: Any,
@@ -172,17 +224,23 @@ def _evaluate_benchmark_greedy(
     out_jsonl: Path,
     batch_size: int = 8,
 ) -> dict[str, Any]:
-    """Evaluate one benchmark with deterministic greedy decoding (Pass@1) and full JSONL audit."""
+    """Evaluate one benchmark with deterministic greedy decoding (Pass@1) and resume support."""
     out_jsonl.parent.mkdir(parents=True, exist_ok=True)
     is_tir = cfg.template == "tir_base_0309"
-    records: list[dict[str, Any]] = []
-    taxonomy: collections.Counter[str] = collections.Counter()
-    total_tool_calls = 0
-    total_tool_errors = 0
 
-    with out_jsonl.open("w", encoding="utf-8") as fh:
-        for b_start in range(0, len(examples), batch_size):
-            chunk = examples[b_start : b_start + batch_size]
+    # Resume seamlessly if this benchmark already completed cleanly on disk.
+    existing = _load_existing_jsonl(out_jsonl)
+    if len(existing) >= len(examples):
+        run_logger.info(f"[{cfg.run_id}] Reusing completed {out_jsonl.name} ({len(existing)} rows).")
+        return _summarize_greedy_records(existing[: len(examples)], bench_name, is_tir)
+
+    done_ids = {str(r["id"]) for r in existing}
+    records: list[dict[str, Any]] = list(existing)
+    remaining = [ex for ex in examples if ex.id not in done_ids]
+
+    with out_jsonl.open("a" if existing else "w", encoding="utf-8") as fh:
+        for b_start in range(0, len(remaining), batch_size):
+            chunk = remaining[b_start : b_start + batch_size]
             prompts = [format_prompt(ex.question, cfg.template, tokenizer=tokenizer) for ex in chunk]
 
             if is_tir:
@@ -216,9 +274,6 @@ def _evaluate_benchmark_greedy(
                 verdict = grade_math_completion(comp_text, ex.ground_truth, require_box=False)
                 strict_correct = bool(verdict.is_correct and verdict.has_box) if verdict.is_correct is not None else None
                 err_bucket = classify_error(verdict, hit_max)
-                taxonomy[err_bucket] += 1
-                total_tool_calls += t_calls
-                total_tool_errors += t_errs
 
                 rec = {
                     "id": ex.id,
@@ -259,35 +314,7 @@ def _evaluate_benchmark_greedy(
                 )
             fh.flush()
 
-    scorable = [r for r in records if r["is_correct"] is not None]
-    n_correct = sum(1 for r in scorable if r["is_correct"])
-    n_correct_strict = sum(1 for r in scorable if r.get("is_correct_strict_box"))
-    acc = n_correct / len(scorable) if scorable else 0.0
-    acc_strict = n_correct_strict / len(scorable) if scorable else 0.0
-    avg_tok = sum(r["completion_tokens"] for r in records) / max(1, len(records))
-    trunc_rate = sum(1 for r in records if r["hit_max_tokens"]) / max(1, len(records))
-    box_rate = sum(1 for r in records if r["has_box"]) / max(1, len(records))
-    acc_per_1k = acc / max(avg_tok / 1000.0, 1e-6)
-
-    metrics: dict[str, Any] = {
-        "benchmark": bench_name,
-        "n_total": len(records),
-        "n_scorable": len(scorable),
-        "n_correct": n_correct,
-        "pass_at_1_greedy": round(acc, 4),
-        "pass_at_1_strict_box": round(acc_strict, 4),
-        "avg_completion_tokens": round(avg_tok, 1),
-        "acc_per_1k_tokens": round(acc_per_1k, 4),
-        "truncation_rate": round(trunc_rate, 4),
-        "box_format_rate": round(box_rate, 4),
-        "taxonomy": dict(taxonomy),
-    }
-    if is_tir:
-        metrics["avg_tool_calls"] = round(total_tool_calls / max(1, len(records)), 3)
-        metrics["tool_error_rate"] = round(total_tool_errors / max(1, total_tool_calls), 4)
-    if bench_name == "procmath_counterfactual":
-        metrics["counterfactual_deltas"] = compute_counterfactual_deltas(records)
-    return metrics
+    return _summarize_greedy_records(records, bench_name, is_tir)
 
 
 def _evaluate_benchmark_pass_at_k(
@@ -301,17 +328,27 @@ def _evaluate_benchmark_pass_at_k(
     temperature: float = 0.6,
     top_p: float = 0.95,
 ) -> dict[str, Any]:
-    """Sample n completions per problem (T=0.6, top_p=0.95) for Avg@n, Maj@8, and Pass@k."""
+    """Sample n completions per problem (T=0.6, top_p=0.95) in batched GPU passes with resume."""
+    import torch
+
     out_jsonl.parent.mkdir(parents=True, exist_ok=True)
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
     is_tir = cfg.template == "tir_base_0309"
     ks = [k for k in (1, 4, 8, 16) if k <= n_samples]
-    pass_sums = {k: 0.0 for k in ks}
-    maj8_hits = 0
-    avg_hits = 0.0
-    n_scorable = 0
+    existing = _load_existing_jsonl(out_jsonl)
+    done_ids = {str(r["id"]) for r in existing}
+    all_rows: list[dict[str, Any]] = list(existing)
 
-    with out_jsonl.open("w", encoding="utf-8") as fh:
+    # Batch up to 16 return sequences in one forward pass (~4x faster on 8 GB RTX 5070),
+    # stepping down gracefully to 8 on CUDA OOM for longer-context models.
+    chunk_cap = min(16, n_samples)
+
+    with out_jsonl.open("a" if existing else "w", encoding="utf-8") as fh:
         for ex in examples:
+            if ex.id in done_ids:
+                continue
             prompt = format_prompt(ex.question, cfg.template, tokenizer=tokenizer)
             comps: list[str] = []
             if is_tir:
@@ -327,49 +364,59 @@ def _evaluate_benchmark_pass_at_k(
                     )
                     comps.append(tr.full_completion_text)
             else:
-                # Sample in chunks of 4 to stay safely inside 8 GB VRAM on RTX 5070 Laptop.
                 rem = n_samples
                 while rem > 0:
-                    sub_n = min(4, rem)
-                    out = _generate_batch(
-                        model=model,
-                        tokenizer=tokenizer,
-                        prompts=[prompt],
-                        max_new_tokens=cfg.max_completion_length,
-                        temperature=temperature,
-                        top_p=top_p,
-                        num_return_sequences=sub_n,
-                    )
+                    sub_n = min(chunk_cap, rem)
+                    try:
+                        out = _generate_batch(
+                            model=model,
+                            tokenizer=tokenizer,
+                            prompts=[prompt],
+                            max_new_tokens=cfg.max_completion_length,
+                            temperature=temperature,
+                            top_p=top_p,
+                            num_return_sequences=sub_n,
+                        )
+                    except torch.cuda.OutOfMemoryError:
+                        torch.cuda.empty_cache()
+                        chunk_cap = max(4, chunk_cap // 2)
+                        continue
                     comps.extend(t for t, _, _ in out)
                     rem -= sub_n
 
             verdicts = [grade_math_completion(c, ex.ground_truth, require_box=False) for c in comps]
             if all(v.is_correct is None for v in verdicts):
                 continue
-            n_scorable += 1
             c_correct = sum(1 for v in verdicts if v.is_correct)
-            avg_hits += c_correct / len(verdicts)
-            for k in ks:
-                pass_sums[k] += compute_pass_at_k(len(verdicts), c_correct, k)
-            if compute_majority_vote_correct(comps[: min(8, len(comps))], ex.ground_truth):
-                maj8_hits += 1
-
-            fh.write(
-                json.dumps(
-                    {
-                        "id": ex.id,
-                        "benchmark": bench_name,
-                        "ground_truth": ex.ground_truth,
-                        "n_samples": len(verdicts),
-                        "n_correct": c_correct,
-                        "extracted_answers": [v.extracted for v in verdicts],
-                        "completions": comps,
-                    },
-                    ensure_ascii=False,
-                )
-                + "\n"
-            )
+            row = {
+                "id": ex.id,
+                "benchmark": bench_name,
+                "ground_truth": ex.ground_truth,
+                "n_samples": len(verdicts),
+                "n_correct": c_correct,
+                "extracted_answers": [v.extracted for v in verdicts],
+                "completions": comps,
+            }
+            all_rows.append(row)
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             fh.flush()
+
+    pass_sums = {k: 0.0 for k in ks}
+    maj8_hits = 0
+    avg_hits = 0.0
+    n_scorable = 0
+    for row in all_rows:
+        n_s = int(row["n_samples"])
+        c_ok = int(row["n_correct"])
+        if n_s <= 0:
+            continue
+        n_scorable += 1
+        avg_hits += c_ok / n_s
+        for k in ks:
+            pass_sums[k] += compute_pass_at_k(n_s, c_ok, k)
+        comps_row = row.get("completions", [])
+        if comps_row and compute_majority_vote_correct(comps_row[: min(8, len(comps_row))], str(row["ground_truth"])):
+            maj8_hits += 1
 
     denom = max(1, n_scorable)
     result = {
