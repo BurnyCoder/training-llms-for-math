@@ -1,0 +1,678 @@
+# Global context: Canonical machine-readable registry of all 38 ordered runs (Run 00 - Run 37)
+# mirroring reports/planned-runs.md and locked to reports/preregistration.md.
+# Every training and evaluation CLI call reads hyperparameters strictly from this file.
+
+runs:
+  # ==================== STAGE A: SMOKE & UNTRAINED BASELINES / CONTROLS ====================
+  - run_number: 0
+    run_id: SMOKE-00
+    stage: A
+    category: Smoke Test
+    paradigm: smoke
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    num_generations: 4
+    gradient_accumulation_steps: 2
+    max_completion_length: 256
+    max_steps: 2
+    max_total_rollouts: 16
+    save_steps: 1
+    train_dataset: smoke_mini
+    eval_tiers: ["A"]
+    hypothesis_tags: []
+    diff_from_reference: "2-step Dr. GRPO + DAPO GPU smoke check & checkpoint resume verification"
+
+  - run_number: 1
+    run_id: EVAL-BASE-QWEN25M
+    stage: A
+    category: Untrained Baseline
+    paradigm: eval_only
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: none
+    reward_mode: none
+    max_completion_length: 1024
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H1", "H3"]
+    diff_from_reference: "Zero-shot untrained Qwen2.5-Math-1.5B baseline (Pass@1, Maj@8, Pass@16)"
+
+  - run_number: 2
+    run_id: EVAL-BASE-QWEN3-NOTHINK
+    stage: A
+    category: Untrained Baseline
+    paradigm: eval_only
+    model_id: Qwen/Qwen3-1.7B
+    template: qwen3_nothink
+    loss_type: none
+    reward_mode: none
+    max_completion_length: 1024
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H4"]
+    diff_from_reference: "Untrained Qwen3-1.7B with enable_thinking=False (token-matched 1024)"
+
+  - run_number: 3
+    run_id: EVAL-BASE-QWEN3-THINK
+    stage: A
+    category: Untrained Baseline
+    paradigm: eval_only
+    model_id: Qwen/Qwen3-1.7B
+    template: qwen3_think
+    loss_type: none
+    reward_mode: none
+    max_completion_length: 2048
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H4"]
+    diff_from_reference: "Untrained Qwen3-1.7B with enable_thinking=True (2048 token budget)"
+
+  - run_number: 4
+    run_id: EVAL-BASE-LLAMA32
+    stage: A
+    category: Untrained Baseline
+    paradigm: eval_only
+    model_id: unsloth/Llama-3.2-1B-Instruct
+    template: llama3_chat
+    loss_type: none
+    reward_mode: none
+    max_completion_length: 1024
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H4"]
+    diff_from_reference: "Untrained non-Qwen cross-family Llama-3.2-1B-Instruct baseline"
+
+  - run_number: 5
+    run_id: EVAL-BASE-QWEN25M-TIR
+    stage: A
+    category: Untrained Control
+    paradigm: eval_only
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: tir_base_0309
+    loss_type: none
+    reward_mode: none
+    max_completion_length: 1536
+    tir_max_calls: 3
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H5"]
+    diff_from_reference: "Zero-shot Tool-Integrated control (Python/SymPy sandbox, no RL)"
+
+  # ==================== STAGE B: FIRST MAIN METHOD (SINGLE SEED — 12H MILESTONE) ====================
+  - run_number: 6
+    run_id: M1-DRGRPO-QWEN25M-S42
+    stage: B
+    category: Main Method #1
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    epsilon: 0.2
+    epsilon_high: 0.2
+    beta: 0.0
+    num_iterations: 2
+    lora_r: 16
+    lora_alpha: 32
+    learning_rate: 2.0e-5
+    seed: 42
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H1", "H2", "H3"]
+    diff_from_reference: "Reference Main Method: Dr. GRPO (loss_type=dr_grpo, scale_rewards=none, beta=0)"
+
+  # ==================== STAGE C: ADDITIONAL MAIN METHOD MODELS (SINGLE SEED) ====================
+  - run_number: 7
+    run_id: M2-DAPO-QWEN25M-S42
+    stage: C
+    category: Main Method #2
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dapo
+    reward_mode: true_math
+    scale_rewards: group
+    epsilon: 0.2
+    epsilon_high: 0.28
+    beta: 0.0
+    num_iterations: 2
+    mask_truncated_completions: true
+    use_dapo_overlong_penalty: true
+    overlong_buffer_len: 256
+    filter_groups: true
+    max_num_gen_batches: 3
+    seed: 42
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H2"]
+    diff_from_reference: "Diff vs M1: DAPO (token-mean, Clip-Higher 0.28, overlong mask+shaping, filter_groups, matched rollouts)"
+
+  - run_number: 8
+    run_id: M3-DRGRPO-QWEN3-S42
+    stage: C
+    category: Main Method #3
+    paradigm: rlvr
+    model_id: Qwen/Qwen3-1.7B
+    template: qwen3_nothink
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    beta: 0.0
+    num_iterations: 2
+    seed: 42
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H4"]
+    diff_from_reference: "Diff vs M1: Qwen3-1.7B backbone (enable_thinking=False, 1024 budget)"
+
+  - run_number: 9
+    run_id: M4-DRGRPO-LLAMA32-S42
+    stage: C
+    category: Main Method #4
+    paradigm: rlvr
+    model_id: unsloth/Llama-3.2-1B-Instruct
+    template: llama3_chat
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    beta: 0.0
+    num_iterations: 2
+    seed: 42
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H4"]
+    diff_from_reference: "Diff vs M1: Non-Qwen cross-family Llama-3.2-1B-Instruct backbone"
+
+  # ==================== STAGE D: TRAINED CONTROL MODELS (SPURIOUS REWARDS) ====================
+  - run_number: 10
+    run_id: C1-RAND05-QWEN25M-S42
+    stage: D
+    category: Trained Control #1
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: random0.5
+    scale_rewards: none
+    beta: 0.0
+    num_iterations: 2
+    seed: 42
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H1"]
+    diff_from_reference: "Diff vs M1: Spurious random0.5 Bernoulli(0.5) reward (clipping active, num_iterations=2)"
+
+  - run_number: 11
+    run_id: C2-FORMAT-QWEN25M-S42
+    stage: D
+    category: Trained Control #2
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: box_only_format
+    scale_rewards: none
+    beta: 0.0
+    num_iterations: 2
+    seed: 42
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H1"]
+    diff_from_reference: "Diff vs M1: Spurious box_only_format reward (ignores math correctness)"
+
+  - run_number: 12
+    run_id: C3-RAND05-LLAMA32-S42
+    stage: D
+    category: Trained Control #3
+    paradigm: rlvr
+    model_id: unsloth/Llama-3.2-1B-Instruct
+    template: llama3_chat
+    loss_type: dr_grpo
+    reward_mode: random0.5
+    scale_rewards: none
+    beta: 0.0
+    num_iterations: 2
+    seed: 42
+    eval_tiers: ["A", "B"]
+    hypothesis_tags: ["H4"]
+    diff_from_reference: "Diff vs M4: Llama-3.2-1B-Instruct with random0.5 spurious reward"
+
+  - run_number: 13
+    run_id: C4-RAND05-QWEN3-S42
+    stage: D
+    category: Trained Control #4
+    paradigm: rlvr
+    model_id: Qwen/Qwen3-1.7B
+    template: qwen3_nothink
+    loss_type: dr_grpo
+    reward_mode: random0.5
+    scale_rewards: none
+    beta: 0.0
+    num_iterations: 2
+    seed: 42
+    eval_tiers: ["A", "B"]
+    hypothesis_tags: ["H4"]
+    diff_from_reference: "Diff vs M3: Qwen3-1.7B with random0.5 spurious reward"
+
+  # ==================== STAGE E: TRAINED BASELINE MODELS ====================
+  - run_number: 14
+    run_id: B1-GRPO-QWEN25M-S42
+    stage: E
+    category: Trained Baseline #1
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: grpo
+    reward_mode: true_math
+    scale_rewards: group
+    beta: 0.04
+    num_iterations: 2
+    seed: 42
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H2"]
+    diff_from_reference: "Diff vs M1: Vanilla DeepSeekMath GRPO (loss_type=grpo, scale_rewards=group, beta=0.04)"
+
+  - run_number: 15
+    run_id: B2-RFT-QWEN25M-S42
+    stage: E
+    category: Trained Baseline #2
+    paradigm: rft
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: sft
+    reward_mode: true_math
+    lora_r: 16
+    lora_alpha: 32
+    learning_rate: 2.0e-5
+    seed: 42
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H3"]
+    diff_from_reference: "Matched-compute Rejection-Sampling SFT (RFT) using identical base rollout budget as M1"
+
+  # ==================== STAGE F: CAUSAL ABLATIONS ====================
+  - run_number: 16
+    run_id: A1-CLIPOFF-RAND05-QWEN25M
+    stage: F
+    category: Ablation #1 (Clipping)
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: random0.5
+    scale_rewards: none
+    beta: 0.0
+    num_iterations: 1
+    seed: 42
+    eval_tiers: ["A", "B"]
+    hypothesis_tags: ["H1"]
+    diff_from_reference: "Diff vs C1: num_iterations=1 (on-policy, ratio=1, zero clipping) testing Shao et al. clipping bias"
+
+  - run_number: 17
+    run_id: A2-TEMPLATE-R1-QWEN25M
+    stage: F
+    category: Ablation #2 (Template)
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: r1
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    beta: 0.0
+    num_iterations: 2
+    seed: 42
+    eval_tiers: ["A", "B"]
+    hypothesis_tags: ["H1", "H2"]
+    diff_from_reference: "Diff vs M1: Mismatched R1 <think>/<answer> template testing Liu et al. template confounder"
+
+  - run_number: 18
+    run_id: A3-KL004-DRGRPO-QWEN25M
+    stage: F
+    category: Ablation #3 (KL Beta)
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    beta: 0.04
+    num_iterations: 2
+    seed: 42
+    eval_tiers: ["A", "B"]
+    hypothesis_tags: ["H2", "H3"]
+    diff_from_reference: "Diff vs M1: Adds KL penalty beta=0.04 to isolate Pass@1 vs Pass@16 entropy narrowing"
+
+  - run_number: 19
+    run_id: A4-SCALESTD-DRGRPO-QWEN25M
+    stage: F
+    category: Ablation #4 (Std Scale)
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: group
+    beta: 0.0
+    num_iterations: 2
+    seed: 42
+    eval_tiers: ["A", "B"]
+    hypothesis_tags: ["H2"]
+    diff_from_reference: "Diff vs M1: Re-enables group std division (scale_rewards=group) while keeping Dr. GRPO length norm"
+
+  - run_number: 20
+    run_id: A5-NOFILTER-DAPO-QWEN25M
+    stage: F
+    category: Ablation #5 (Dyn. Sample)
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dapo
+    reward_mode: true_math
+    scale_rewards: group
+    epsilon: 0.2
+    epsilon_high: 0.28
+    beta: 0.0
+    num_iterations: 2
+    mask_truncated_completions: true
+    use_dapo_overlong_penalty: true
+    filter_groups: false
+    seed: 42
+    eval_tiers: ["A", "B"]
+    hypothesis_tags: ["H2"]
+    diff_from_reference: "Diff vs M2: Disables DAPO dynamic filter_groups resampling"
+
+  # ==================== STAGE G: MULTI-SEED & HYPERPARAMETER SENSITIVITY ====================
+  - run_number: 21
+    run_id: S1-BEST-QWEN25M-S1337
+    stage: G
+    category: Seed Sweep #2
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    beta: 0.0
+    num_iterations: 2
+    seed: 1337
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H1", "H2", "H3"]
+    diff_from_reference: "Diff vs M1: Independent random seed 1337"
+
+  - run_number: 22
+    run_id: S2-BEST-QWEN25M-S2026
+    stage: G
+    category: Seed Sweep #3
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    beta: 0.0
+    num_iterations: 2
+    seed: 2026
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H1", "H2", "H3"]
+    diff_from_reference: "Diff vs M1: Independent random seed 2026 (completes 3-seed mean +/- std)"
+
+  - run_number: 23
+    run_id: H1-LORARANK-R4-QWEN25M
+    stage: G
+    category: Hyperparam (Rank Low)
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    lora_r: 4
+    lora_alpha: 8
+    seed: 42
+    eval_tiers: ["A", "B"]
+    hypothesis_tags: ["H2"]
+    diff_from_reference: "Diff vs M1: LoRA rank r=4, alpha=8 (testing LoRA Without Regret)"
+
+  - run_number: 24
+    run_id: H2-LORARANK-R64-QWEN25M
+    stage: G
+    category: Hyperparam (Rank High)
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    lora_r: 64
+    lora_alpha: 128
+    seed: 42
+    eval_tiers: ["A", "B"]
+    hypothesis_tags: ["H2"]
+    diff_from_reference: "Diff vs M1: LoRA rank r=64, alpha=128"
+
+  - run_number: 25
+    run_id: H3-LR-5E6-QWEN25M
+    stage: G
+    category: Hyperparam (LR Low)
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    learning_rate: 5.0e-6
+    seed: 42
+    eval_tiers: ["A", "B"]
+    hypothesis_tags: ["H2"]
+    diff_from_reference: "Diff vs M1: Learning rate 5e-6 (vs 2e-5)"
+
+  - run_number: 26
+    run_id: H4-LR-5E5-QWEN25M
+    stage: G
+    category: Hyperparam (LR High)
+    paradigm: rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    learning_rate: 5.0e-5
+    seed: 42
+    eval_tiers: ["A", "B"]
+    hypothesis_tags: ["H2"]
+    diff_from_reference: "Diff vs M1: Learning rate 5e-5 (vs 2e-5)"
+
+  # ==================== STAGE H: ADDITIONAL EXPERIMENTAL PARADIGMS (TRACKS 2, 3, 4) ====================
+  - run_number: 27
+    run_id: T2-SFT-QWEN25M-S42
+    stage: H
+    category: "Track 2: SFT-Only"
+    paradigm: sft
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: qwen_math
+    loss_type: sft
+    reward_mode: none
+    lora_r: 64
+    lora_alpha: 128
+    learning_rate: 5.0e-5
+    max_completion_length: 2048
+    max_steps: 200
+    train_dataset: openr1_sft
+    seed: 42
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H3"]
+    diff_from_reference: "Track 2 Distillation: High-rank LoRA SFT (r=64) on <=2048-tok verified OpenR1-Math-220k"
+
+  - run_number: 28
+    run_id: T2-SFT-DRGRPO-QWEN25M-S42
+    stage: H
+    category: "Track 2: SFT->RLVR"
+    paradigm: sft_rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    init_adapter_run_id: T2-SFT-QWEN25M-S42
+    template: qwen_math
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    lora_r: 16
+    lora_alpha: 32
+    learning_rate: 2.0e-5
+    seed: 42
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H3"]
+    diff_from_reference: "Track 2 Two-Stage: Merges Run 27 SFT adapter then runs M1 Dr. GRPO on top"
+
+  - run_number: 29
+    run_id: T2-SFT-DRGRPO-LLAMA32-S42
+    stage: H
+    category: "Track 2: Cross-Family"
+    paradigm: sft_rlvr
+    model_id: unsloth/Llama-3.2-1B-Instruct
+    template: llama3_chat
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    lora_r: 64
+    lora_alpha: 128
+    learning_rate: 2.0e-5
+    train_dataset: openr1_sft
+    seed: 42
+    eval_tiers: ["A", "B"]
+    hypothesis_tags: ["H3", "H4"]
+    diff_from_reference: "Track 2 Cross-Family: SFT (r=64) -> Dr. GRPO (r=16) on Llama-3.2-1B-Instruct"
+
+  - run_number: 30
+    run_id: T1B-DRGRPO-QWEN3-THINK-S42
+    stage: H
+    category: "Track 1B: Thinking RLVR"
+    paradigm: rlvr
+    model_id: Qwen/Qwen3-1.7B
+    template: qwen3_think
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    mask_truncated_completions: true
+    max_completion_length: 2048
+    train_dataset: mix_plus_dapo
+    seed: 42
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H2", "H4"]
+    diff_from_reference: "Diff vs M3: Qwen3-1.7B enable_thinking=True @ 2048 budget on Mix-Train + DAPO-17k"
+
+  - run_number: 31
+    run_id: T3-TIR-DRGRPO-QWEN25M-S42
+    stage: H
+    category: "Track 3: TIR-RLVR Main"
+    paradigm: tir_rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: tir_base_0309
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    max_completion_length: 1536
+    tir_max_calls: 3
+    train_dataset: mix_plus_dapo
+    seed: 42
+    eval_tiers: ["A", "B", "C"]
+    hypothesis_tags: ["H5"]
+    diff_from_reference: "Track 3 TIR: Multi-turn Python/SymPy sandbox rollout_func (stop=```output, env_mask=0 on stdout)"
+
+  - run_number: 32
+    run_id: T3-TIR-RAND05-QWEN25M-S42
+    stage: H
+    category: "Track 3: TIR Control"
+    paradigm: tir_rlvr
+    model_id: Qwen/Qwen2.5-Math-1.5B
+    template: tir_base_0309
+    loss_type: dr_grpo
+    reward_mode: random0.5
+    scale_rewards: none
+    max_completion_length: 1536
+    tir_max_calls: 3
+    train_dataset: mix_plus_dapo
+    seed: 42
+    eval_tiers: ["A", "B"]
+    hypothesis_tags: ["H1", "H5"]
+    diff_from_reference: "Diff vs Run 31: TIR-RLVR with random0.5 spurious reward control"
+
+  - run_number: 33
+    run_id: T4-SCRATCH-PRETRAIN-ROPE
+    stage: H
+    category: "Track 4: Scratch Pretrain"
+    paradigm: scratch
+    model_id: scratch-math-35m
+    template: scratch_digit
+    loss_type: sft
+    reward_mode: none
+    learning_rate: 6.0e-4
+    max_steps: 2000
+    use_abacus_embeddings: false
+    train_dataset: igsm_scratch
+    eval_tiers: ["A"]
+    hypothesis_tags: ["H6"]
+    diff_from_reference: "Track 4 Pretrain: Random-init 35M LlamaForCausalLM (RoPE, single-digit tok, 0% contamination)"
+
+  - run_number: 34
+    run_id: T4-SCRATCH-PRETRAIN-ABACUS
+    stage: H
+    category: "Track 4: Scratch Abacus"
+    paradigm: scratch
+    model_id: scratch-math-35m
+    template: scratch_digit
+    loss_type: sft
+    reward_mode: none
+    learning_rate: 6.0e-4
+    max_steps: 2000
+    use_abacus_embeddings: true
+    train_dataset: igsm_scratch
+    eval_tiers: ["A"]
+    hypothesis_tags: ["H6"]
+    diff_from_reference: "Diff vs Run 33: Adds mcleish7/arithmetic Abacus digit embeddings"
+
+  - run_number: 35
+    run_id: T4-SCRATCH-DRGRPO-TRUE
+    stage: H
+    category: "Track 4: Scratch RLVR"
+    paradigm: scratch
+    model_id: scratch-math-35m
+    init_adapter_run_id: T4-SCRATCH-PRETRAIN-ABACUS
+    template: scratch_digit
+    loss_type: dr_grpo
+    reward_mode: true_math
+    scale_rewards: none
+    learning_rate: 5.0e-5
+    max_steps: 300
+    use_abacus_embeddings: true
+    train_dataset: igsm_scratch
+    eval_tiers: ["A"]
+    hypothesis_tags: ["H6"]
+    diff_from_reference: "Track 4 Main: True-reward Dr. GRPO on zero-contamination 35M scratch Transformer"
+
+  - run_number: 36
+    run_id: T4-SCRATCH-DRGRPO-RAND05
+    stage: H
+    category: "Track 4: Scratch Control"
+    paradigm: scratch
+    model_id: scratch-math-35m
+    init_adapter_run_id: T4-SCRATCH-PRETRAIN-ABACUS
+    template: scratch_digit
+    loss_type: dr_grpo
+    reward_mode: random0.5
+    scale_rewards: none
+    learning_rate: 5.0e-5
+    max_steps: 300
+    use_abacus_embeddings: true
+    train_dataset: igsm_scratch
+    eval_tiers: ["A"]
+    hypothesis_tags: ["H1", "H6"]
+    diff_from_reference: "Diff vs Run 35: Random0.5 spurious control on zero-contamination 35M scratch Transformer"
+
+  - run_number: 37
+    run_id: T4-SCRATCH-SFT-MATCHED
+    stage: H
+    category: "Track 4: Scratch SFT"
+    paradigm: scratch
+    model_id: scratch-math-35m
+    init_adapter_run_id: T4-SCRATCH-PRETRAIN-ABACUS
+    template: scratch_digit
+    loss_type: sft
+    reward_mode: none
+    learning_rate: 5.0e-5
+    max_steps: 300
+    use_abacus_embeddings: true
+    train_dataset: igsm_scratch
+    eval_tiers: ["A"]
+    hypothesis_tags: ["H3", "H6"]
+    diff_from_reference: "Diff vs Run 35: Matched-compute SFT continuation baseline on 35M scratch Transformer"
