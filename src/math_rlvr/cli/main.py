@@ -89,9 +89,13 @@ def _cmd_evaluate(args: argparse.Namespace) -> None:
     logger = RunLogger(cfg.run_id, echo_generations=not args.quiet_generations)
     benches = [b.strip() for b in args.benchmarks.split(",") if b.strip()] if args.benchmarks else None
     pk_benches = (
-        [b.strip() for b in args.passk_benchmarks.split(",") if b.strip()]
-        if args.passk_benchmarks is not None
-        else None
+        []
+        if args.passk_benchmarks is not None and args.passk_benchmarks.strip().lower() in {"", "none"}
+        else (
+            [b.strip() for b in args.passk_benchmarks.split(",") if b.strip()]
+            if args.passk_benchmarks is not None
+            else None
+        )
     )
     summary = evaluate_run(
         cfg=cfg,

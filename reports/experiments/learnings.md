@@ -31,3 +31,21 @@
 7. **Storage & WSL2 Performance Architecture:**
    - *What we discovered:* `C:` has only `30.7 GB` free while WSL2 ext4 `/` has `601 GB` free and `D:` has `281.4 GB` free. Putting heavy CUDA wheels on `/mnt/c` suffers 9P I/O overhead and risks filling `C:`.
    - *Decision:* Use `UV_PROJECT_ENVIRONMENT=/home/burny/projects/training-llms-for-math/.venv` inside WSL2 while keeping source files in the single Windows git repo and storing HF caches + checkpoints on `D:\AI`.
+
+---
+
+## Phase 4–5 Learnings: TDD, Code Audit & `SMOKE-00` GPU Run
+
+8. **`Qwen/Qwen2.5-Math-1.5B` Base ChatML Token Collapse (Critical Empirical Discovery):**
+   - *Issue:* In our first `SMOKE-00` run, passing `<|im_start|>system ... <|im_start|>assistant\n` caused `Qwen/Qwen2.5-Math-1.5B` to degenerate into repetition loops (`What is 15 + 27? Eaglet...`, `.Highlight`, `userId`, `0/4` solved).
+   - *Root Cause:* Unlike `Qwen2.5-Math-1.5B-Instruct`, the base checkpoint `Qwen/Qwen2.5-Math-1.5B` was never ChatML-tuned on `<|im_start|>` (`151644`) / `<|im_end|>` (`151645`).
+   - *Fix & Result:* Switching `apply_qwen_math_template` to plain `Question: {q}\nPlease reason step by step, and put your final answer within \boxed{}.\nSolution:\n` immediately restored crisp step-by-step math (`75%` Step 1 rollout reward, `grad_norm=0.0365 -> 0.0558`, entropy `0.47 -> 0.39`, peak VRAM `3.18 GB`). Directly empirically confirms Liu et al. (2025) on template sensitivity!
+
+9. **Separating Format-Extraction Bias From True Math Accuracy:**
+   - *Issue:* In `SMOKE-00` eval, the base model correctly derived `GCD(885, 66) = 3` in prose (`Therefore, the GCD of 885 and 66 is 3.`) without `\boxed{3}`.
+   - *Fix:* Evaluator now records **both** lenient prose-fallback accuracy (`pass_at_1_greedy`) and strict boxed accuracy (`pass_at_1_strict_box`), while RLVR rewards strictly require `\boxed{}` (`require_box=True`).
+
+10. **Cross-OS `math-verify 0.9.0` & `transformers 5.27` / `trl 1.20` API Compatibility:**
+    - *Issues:* (a) `math-verify`'s `parsing_timeout=3` uses `multiprocessing.spawn` on Windows and throws `[WinError 6]` under piped handles; (b) `reasoning-gym`'s `prime_factorization` emits Unicode `×`; (c) `trl 1.20` dropped `GRPOConfig.max_prompt_length` and `warmup_ratio` (replaced by `warmup_steps`) and uses `SFTConfig.max_length` + `completion_only_loss=True`; (d) MiKTeX `pdflatex` failed on `microtype` font expansion.
+    - *Fixes:* OS-aware timeout (`3s` `SIGALRM` on POSIX/WSL2, length-guarded `None` on Windows), Unicode operator normalization, exact `trl 1.20` kwargs, and scalable LaTeX preamble producing clean `reports/paper.pdf`.
+

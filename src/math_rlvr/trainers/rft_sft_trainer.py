@@ -34,36 +34,41 @@ from math_rlvr.trainers.common import (
 from math_rlvr.verifiers.math_grader import grade_math_completion
 
 
-def _train_sft_on_texts(
+def _train_sft_on_pairs(
     cfg: RunConfig,
     run_logger: RunLogger,
     model: Any,
     tokenizer: Any,
-    texts: list[str],
+    pairs: list[tuple[str, str]],
     tracker: RolloutBudgetTracker,
     extra_meta: dict[str, Any] | None = None,
     resume: bool = True,
 ) -> dict[str, Any]:
-    """Shared TRL SFTTrainer runner used by both Matched-Compute RFT and Track 2 Distillation."""
+    """Shared TRL SFTTrainer runner computing completion-only loss (never memorizing prompts)."""
     from trl import SFTConfig, SFTTrainer
 
     start = time.monotonic()
     ckpt_dir = checkpoint_dir_for_run(cfg.run_id)
     final_dir = ckpt_dir / "final"
 
-    train_ds = Dataset.from_dict({"text": texts})
-    # Verified trl 1.20 SFTConfig uses `max_length` (not `max_seq_length`).
+    train_ds = Dataset.from_dict(
+        {
+            "prompt": [p for p, _ in pairs],
+            "completion": [c for _, c in pairs],
+        }
+    )
+    # Verified trl 1.20 SFTConfig uses `max_length` + `completion_only_loss=True` + `warmup_steps`.
     sft_args = SFTConfig(
         output_dir=str(ckpt_dir),
         seed=cfg.seed,
         learning_rate=cfg.learning_rate,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.05,
+        warmup_steps=max(0, int(cfg.max_steps * 0.05)),
         per_device_train_batch_size=1,
         gradient_accumulation_steps=8,
         max_steps=cfg.max_steps,
         max_length=min(cfg.max_prompt_length + cfg.max_completion_length, 3072),
-        dataset_text_field="text",
+        completion_only_loss=True,
         packing=False,
         bf16=True,
         gradient_checkpointing=True,
@@ -96,7 +101,7 @@ def _train_sft_on_texts(
         "run_id": cfg.run_id,
         "paradigm": cfg.paradigm,
         "model_id": cfg.model_id,
-        "sft_examples": len(texts),
+        "sft_examples": len(pairs),
         "global_steps": int(out.global_step),
         "training_loss": float(out.training_loss),
         "wall_seconds": round(time.monotonic() - start, 2),
@@ -123,7 +128,7 @@ def run_rft_training(cfg: RunConfig, run_logger: RunLogger, resume: bool = True)
 
     examples = load_training_pool(cfg.train_dataset, seed=cfg.seed, max_examples=1000, decontaminate=True)
     tracker = RolloutBudgetTracker(max_total_rollouts=cfg.max_total_rollouts)
-    accepted_texts: list[str] = []
+    accepted_pairs: list[tuple[str, str]] = []
 
     n_prompts = min(len(examples), max(1, cfg.max_total_rollouts // cfg.num_generations))
     run_logger.info(
@@ -151,7 +156,7 @@ def run_rft_training(cfg: RunConfig, run_logger: RunLogger, resume: bool = True)
                 tracker.total_scorable += 1
                 if verdict.is_correct:
                     tracker.total_true_correct += 1
-                    accepted_texts.append(prompt + comp + (tokenizer.eos_token or ""))
+                    accepted_pairs.append((prompt, comp + (tokenizer.eos_token or "")))
                 run_logger.log_generation(
                     phase="rft_sample",
                     step=idx,
@@ -164,23 +169,23 @@ def run_rft_training(cfg: RunConfig, run_logger: RunLogger, resume: bool = True)
                     reward=1.0 if verdict.is_correct else 0.0,
                 )
 
-    if not accepted_texts:
+    if not accepted_pairs:
         raise RuntimeError(f"RFT sampling produced 0 verified completions for {cfg.run_id}!")
     run_logger.info(
-        f"RFT collected {len(accepted_texts)}/{tracker.total_rollouts} verified trajectories "
-        f"({100.0 * len(accepted_texts) / max(1, tracker.total_rollouts):.1f}% accept rate)."
+        f"RFT collected {len(accepted_pairs)}/{tracker.total_rollouts} verified trajectories "
+        f"({100.0 * len(accepted_pairs) / max(1, tracker.total_rollouts):.1f}% accept rate)."
     )
     # Switch model to training mode with KV cache disabled for gradient checkpointing.
     model.config.use_cache = False
     model.train()
-    return _train_sft_on_texts(
+    return _train_sft_on_pairs(
         cfg=cfg,
         run_logger=run_logger,
         model=model,
         tokenizer=tokenizer,
-        texts=accepted_texts,
+        pairs=accepted_pairs,
         tracker=tracker,
-        extra_meta={"rft_accept_rate": len(accepted_texts) / max(1, tracker.total_rollouts)},
+        extra_meta={"rft_accept_rate": len(accepted_pairs) / max(1, tracker.total_rollouts)},
         resume=resume,
     )
 
@@ -197,23 +202,24 @@ def run_sft_training(cfg: RunConfig, run_logger: RunLogger, resume: bool = True)
         tokenizer=tokenizer,
         max_sft_tokens=cfg.max_completion_length,
     )
-    texts = [
-        format_prompt(ex.question, cfg.template, tokenizer=tokenizer)
-        + (ex.solution_cot or "")
-        + (tokenizer.eos_token or "")
+    pairs = [
+        (
+            format_prompt(ex.question, cfg.template, tokenizer=tokenizer),
+            (ex.solution_cot or "") + (tokenizer.eos_token or ""),
+        )
         for ex in examples
         if ex.solution_cot
     ]
     run_logger.info(
-        f"Prepared {len(texts)} verified length-filtered SFT traces (<={cfg.max_completion_length} tok) for {cfg.run_id}."
+        f"Prepared {len(pairs)} verified length-filtered SFT traces (<={cfg.max_completion_length} tok) for {cfg.run_id}."
     )
     tracker = RolloutBudgetTracker(max_total_rollouts=0)
-    return _train_sft_on_texts(
+    return _train_sft_on_pairs(
         cfg=cfg,
         run_logger=run_logger,
         model=model,
         tokenizer=tokenizer,
-        texts=texts,
+        pairs=pairs,
         tracker=tracker,
         resume=resume,
     )

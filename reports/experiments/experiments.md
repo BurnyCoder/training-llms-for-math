@@ -32,9 +32,9 @@ Every row in the table below represents one controlled scientific test of how to
 ## Results Summary Table (Auto-Populated from `results/`)
 
 <!-- AUTO_RESULTS_TABLE_START -->
-| Run ID | Stage | Backbone | Method / Reward | Seed | Tier A Clean Pass@1 | GSM-Sym Pass@1 | GSM8K Pass@1 | MATH-500 Pass@1 | MATH-500 Pass@16 | Avg Tokens | Status |
-| :--- | :-: | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| *Pending Run 00–05* | A | — | Untrained Baselines & Controls | — | — | — | — | — | — | — | Planned |
+| Run ID | Stage | Backbone | Method / Reward | Seed | ProcMath-OOD Pass@1 | GSM-Sym Pass@1 | GSM8K Pass@1 | MATH-500 Pass@1 | MATH-500 Pass@16 | Avg Tokens |
+| :--- | :-: | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| *Awaiting Runs 01–37* | A | — | — | — | — | — | — | — | — | — |
 <!-- AUTO_RESULTS_TABLE_END -->
 
 ---

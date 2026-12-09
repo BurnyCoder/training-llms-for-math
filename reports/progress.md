@@ -1,35 +1,29 @@
 # Live Progress Report
 
-**Last Updated:** 2026-12-09 22:36 CET  
-**Overall Plan Completion:** ~10% (Phase 0–2 active; 0 of 38 experimental runs executed)
+**Last Updated:** 2026-12-09 23:25 CET  
+**Overall Plan Completion:** ~25% (Phases 0–4 + Smoke Test + Red-Team Audit #2 complete; entering Stage A Untrained Baselines & Stage B Main Run `M1`)
 
 ---
 
 ## Current Status
 
 ### Done
-- Verified local hardware (`NVIDIA GeForce RTX 5070 Laptop GPU`, `8,151 MiB` VRAM, Blackwell `sm_120`; AMD Ryzen 7 260; `31.3 GB` RAM; `D:` `281.4 GB` free; WSL2 Ubuntu `/` `601 GB` free).
-- Created GitHub repository: [BurnyCoder/training-llms-for-math](https://github.com/BurnyCoder/training-llms-for-math).
-- Created Hugging Face Collection: [BurnyCoder/training-llms-for-math](https://huggingface.co/collections/BurnyCoder/training-llms-for-math-6b19c932bf53a610287a8167).
-- Initialized `uv` project (`pyproject.toml`), `.gitignore`, `.env.example`, `.env`, WSL2 GPU setup scripts, GitHub Pages workflow, and synced Windows local `.venv` (`math-verify 0.9.0`, `reasoning-gym 0.1.25`, `sympy 1.14.0`, `pytest 9.2.0`).
-- Completed two-pass upstream codebase & arXiv API audit (`huggingface/trl`, `huggingface/open-r1`, `sail-sg/understand-r1-zero`, `ruixin31/Spurious_Rewards`, `GAIR-NLP/ToRL`, `verl-project/verl-recipe/dapo`, `wumingqi/LLM-Math-Evaluation`, `open-thought/reasoning-gym`, `facebookresearch/iGSM`, `mcleish7/arithmetic`).
-- Authored `reports/literature-review.md`, `reports/state-of-the-art-review.md`, `reports/preregistration.md`, `reports/planned-runs.md`, and `reports/plan.md`.
+- **Phase 0–3:** GitHub repo (`BurnyCoder/training-llms-for-math`), GitHub Pages (`https://burnycoder.github.io/training-llms-for-math/`), HF Collection (`BurnyCoder/training-llms-for-math-6b19c932bf53a610287a8167`), Windows `.venv` + WSL2 Blackwell `sm_120` CUDA 12.8 `.venv` (`torch 2.11+cu128`, `trl 1.20`, `transformers 5.27`, `peft 0.22`, `bitsandbytes 0.50`), literature & SoTA reviews, locked preregistration (`PR #1`), Red-Team Review #1.
+- **Phase 4:** Full modular `src/math_rlvr/` package merged via `PR #2`, `PR #3`, `PR #4`, and `PR #5` with 26/26 Windows unit tests + 27/27 WSL2 unit/GPU integration tests passing, 0 `ruff` errors, compiled `reports/paper.pdf`, visually verified figures (`architecture_diagram.png`, `twitter_summary.png`, `neurips_poster.png`), and live FastAPI monitor running at `http://127.0.0.1:8765`.
+- **Run 00 (`SMOKE-00`) & Red-Team Audit #2:** Verified end-to-end Blackwell `sm_120` training + eval (`3.18 GB` peak PyTorch VRAM, `48–53 °C`, `75%` Step 1 rollout accuracy, finite LoRA gradients `grad_norm=0.0365 -> 0.0558`). Caught and resolved base `Qwen2.5-Math-1.5B` `<|im_start|>` repetition collapse and added dual lenient + strict-box evaluation fairness.
 
 ### In Progress Now
-- Installing WSL2 CUDA 12.8 (`sm_120`) GPU virtual environment in `/home/burny/projects/training-llms-for-math/.venv` (background download).
-- Writing detailed initial `README.md`, `AGENTS.md`, `docs/architecture.md`, and running **Red-Team Review #1** before pushing the pre-results scientific baseline to GitHub.
+- **Stage A (`Runs 01–05`):** Running 8-gram decontamination audit (`prepare-data`) and evaluating all untrained baselines (`EVAL-BASE-QWEN25M`, `EVAL-BASE-QWEN3-NOTHINK`, `EVAL-BASE-QWEN3-THINK`, `EVAL-BASE-LLAMA32`, `EVAL-BASE-QWEN25M-TIR`), pushing results to GitHub, then training **Stage B (`Run 06: M1-DRGRPO-QWEN25M-S42`)** for the 12-hour milestone.
 
 ### Not Done Yet / Next Up
-1. Complete **Red-Team Review #1** (`reports/reviews/review-01-preregistration.md`), fix any methodology flaws, and push preregistration + initial `README.md` to GitHub before any code execution.
-2. Implement modular `src/math_rlvr/` package and TDD `tests/unit/` + `tests/integration/` via feature branches and merged PRs.
-3. Run `Run 00 (SMOKE-00)` on RTX 5070 (`sm_120`) and complete **Red-Team Audit #2**.
-4. Execute **12-hour milestone** (`Runs 01–05` untrained baselines + `Run 06: M1-DRGRPO-QWEN25M-S42`), followed by Stages C–H (`Runs 07–37`) across Days 2–7.
+1. Complete Stage A (`Runs 01–05`) & Stage B (`Run 06: M1-DRGRPO-QWEN25M-S42`) + HF/GitHub push + **Red-Team Audit #3**.
+2. Execute Stage C (`Runs 07–09`: `DAPO`, `Qwen3-1.7B`, `Llama-3.2-1B-Instruct`) + **Red-Team Audit #4**.
+3. Execute Stages D–G (`Runs 10–26`: Spurious controls `random0.5` & `box_only_format`, Vanilla `GRPO`, Matched `RFT`, Causal Ablations, 3-seed & HP sweeps) + **Red-Team Audits #5–6**.
+4. Execute Stage H (`Runs 27–37`: Track 2 Distillation SFT→RLVR, `Qwen3` thinking, Track 3 TIR Python/SymPy RLVR, Track 4 Scratch-35M zero-contamination control) + **Red-Team Audit #7** & **Final Independent Audit #8**.
 
 ## Highlights (Positive / Negative Results)
-- *No experimental results yet* (pre-results preregistration stage).
+- **Empirical Finding (`SMOKE-00`):** Using ChatML `<|im_start|>` tokens on base `Qwen/Qwen2.5-Math-1.5B` collapses greedy output to `0/4` repetition loops, whereas plain `Question: ... Solution:\n` immediately yields clean Euclidean/algebraic derivations and `75%` rollout accuracy on Step 1.
 
 ## Run Tracker Summary
-- **Completed:** 0 / 38
-- **Running:** 0
-- **Next Planned:** `Run 00 (SMOKE-00)` → `Runs 01–05` (Untrained Baselines) → `Run 06 (M1-DRGRPO-QWEN25M-S42)`.
-- **Estimated Time Remaining:** ~10h to 12-hour milestone (`Run 06`); ~108 GPU hours across all 38 runs within 7-day budget.
+- **Completed:** 1 / 38 (`Run 00: SMOKE-00`)
+- **Running Next:** `prepare-data` (8-gram decontamination audit) → `Runs 01–05` (Untrained Baselines) → `Run 06 (M1-DRGRPO-QWEN25M-S42)`.

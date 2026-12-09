@@ -44,19 +44,27 @@ def compute_pass_at_k(n: int, c: int, k: int) -> float:
 
 
 def compute_majority_vote_correct(completions: list[str], gold: str, require_box: bool = False) -> bool:
-    """Compute Maj@k by grouping extracted symbolic strings and checking the modal answer."""
-    counts: collections.Counter[str] = collections.Counter()
-    rep_completion: dict[str, str] = {}
+    """Compute Maj@k by grouping symbolically equivalent answers and grading the modal cluster."""
+    clusters: list[list[str]] = []
+    reps: list[str] = []
     for comp in completions:
         verdict = grade_math_completion(comp, gold, require_box=require_box)
-        if verdict.extracted:
-            key = verdict.extracted.replace(" ", "").strip()
-            counts[key] += 1
-            rep_completion.setdefault(key, comp)
-    if not counts:
+        if not verdict.extracted:
+            continue
+        placed = False
+        for c_idx, rep_comp in enumerate(reps):
+            rep_v = grade_math_completion(rep_comp, verdict.extracted, require_box=require_box)
+            if rep_v.is_correct is True:
+                clusters[c_idx].append(comp)
+                placed = True
+                break
+        if not placed:
+            reps.append(comp)
+            clusters.append([comp])
+    if not clusters:
         return False
-    modal_key, _ = counts.most_common(1)[0]
-    return bool(grade_math_completion(rep_completion[modal_key], gold, require_box=require_box).is_correct)
+    best_idx = max(range(len(clusters)), key=lambda i: len(clusters[i]))
+    return bool(grade_math_completion(reps[best_idx], gold, require_box=require_box).is_correct)
 
 
 def classify_error(verdict: GradeResult, hit_max_tokens: bool) -> str:
@@ -206,6 +214,7 @@ def _evaluate_benchmark_greedy(
                 chunk, prompts, outputs, tir_meta
             ):
                 verdict = grade_math_completion(comp_text, ex.ground_truth, require_box=False)
+                strict_correct = bool(verdict.is_correct and verdict.has_box) if verdict.is_correct is not None else None
                 err_bucket = classify_error(verdict, hit_max)
                 taxonomy[err_bucket] += 1
                 total_tool_calls += t_calls
@@ -227,6 +236,7 @@ def _evaluate_benchmark_greedy(
                     "has_box": verdict.has_box,
                     "box_count": verdict.box_count,
                     "is_correct": verdict.is_correct,
+                    "is_correct_strict_box": strict_correct,
                     "error_category": err_bucket,
                     "completion_tokens": tok_len,
                     "hit_max_tokens": hit_max,
@@ -251,7 +261,9 @@ def _evaluate_benchmark_greedy(
 
     scorable = [r for r in records if r["is_correct"] is not None]
     n_correct = sum(1 for r in scorable if r["is_correct"])
+    n_correct_strict = sum(1 for r in scorable if r.get("is_correct_strict_box"))
     acc = n_correct / len(scorable) if scorable else 0.0
+    acc_strict = n_correct_strict / len(scorable) if scorable else 0.0
     avg_tok = sum(r["completion_tokens"] for r in records) / max(1, len(records))
     trunc_rate = sum(1 for r in records if r["hit_max_tokens"]) / max(1, len(records))
     box_rate = sum(1 for r in records if r["has_box"]) / max(1, len(records))
@@ -263,6 +275,7 @@ def _evaluate_benchmark_greedy(
         "n_scorable": len(scorable),
         "n_correct": n_correct,
         "pass_at_1_greedy": round(acc, 4),
+        "pass_at_1_strict_box": round(acc_strict, 4),
         "avg_completion_tokens": round(avg_tok, 1),
         "acc_per_1k_tokens": round(acc_per_1k, 4),
         "truncation_rate": round(trunc_rate, 4),

@@ -94,6 +94,20 @@ def extract_final_answer_text(completion: str, allow_fallback: bool = True) -> t
     if "####" in completion:
         return completion.split("####")[-1].strip(), False, 0
 
+    # Lenient evaluation-only fallback (NEVER enabled when require_box=True during RLVR):
+    # extracts a clear final numeric/symbolic clause like "Therefore, the GCD ... is 3."
+    # so untrained base models are not unfairly penalized solely for omitting \boxed{}.
+    tail_patterns = (
+        r"(?:final answer|answer|result|value|gcd|lcm|sum|product|total)\s+(?:of\s+[^.\n]{0,40}?\s+)?(?:is|=|:)\s*([^\n.,;!?]+)",
+        r"(?:therefore|thus|hence|so),?[^.\n]{0,60}?\s(?:is|=)\s*([^\n.,;!?]+)",
+    )
+    for pat in tail_patterns:
+        matches = re.findall(pat, completion, flags=re.IGNORECASE)
+        if matches:
+            cand = matches[-1].strip().strip("$").strip()
+            if cand and len(cand) <= 80:
+                return cand, False, 0
+
     return None, False, 0
 
 
@@ -104,7 +118,6 @@ def _latex_config() -> LatexExtractionConfig:
             nits=False,
             malformed_operators=False,
             basic_latex=True,
-            equations=True,
             boxed="all",
             units=True,
         ),

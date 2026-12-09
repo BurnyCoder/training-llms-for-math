@@ -1,0 +1,21 @@
+{
+  "run_id": "SMOKE-00",
+  "paradigm": "smoke",
+  "model_id": "Qwen/Qwen2.5-Math-1.5B",
+  "loss_type": "dr_grpo",
+  "reward_mode": "true_math",
+  "seed": 42,
+  "global_steps": 2,
+  "training_loss": 0.018005594611167908,
+  "wall_seconds": 83.86,
+  "adapter_path": "/mnt/d/AI/training-llms-for-math/checkpoints/SMOKE-00/final",
+  "total_rollouts": 4,
+  "cum_true_acc": 0.75,
+  "cum_silent_group_rate": 0.0,
+  "filtered_silent_groups": 0,
+  "gpu_vram_alloc_mb": 3046.1,
+  "gpu_vram_peak_mb": 3182.7,
+  "gpu_vram_used_mb": 4228.0,
+  "gpu_temp_c": 47.0,
+  "gpu_util_pct": 1.0
+}
