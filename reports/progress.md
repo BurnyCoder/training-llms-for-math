@@ -1,7 +1,7 @@
 # Live Progress Report
 
-**Last Updated:** 2026-12-09 23:25 CET  
-**Overall Plan Completion:** ~25% (Phases 0–4 + Smoke Test + Red-Team Audit #2 complete; entering Stage A Untrained Baselines & Stage B Main Run `M1`)
+**Last Updated:** 2026-12-09 23:56 CET  
+**Overall Plan Completion:** ~27% (`Run 00` complete; `Run 01` 5/11 greedy benchmarks complete)
 
 ---
 
@@ -22,8 +22,11 @@
 4. Execute Stage H (`Runs 27–37`: Track 2 Distillation SFT→RLVR, `Qwen3` thinking, Track 3 TIR Python/SymPy RLVR, Track 4 Scratch-35M zero-contamination control) + **Red-Team Audit #7** & **Final Independent Audit #8**.
 
 ## Highlights (Positive / Negative Results)
+- **8-Gram Decontamination Audit (`results/audits/leakage_mix_train.json`):** Pruned **2,105** overlapping training rows out of 16,973 (`12.4%`, including `1,001` 13-gram hits), yielding `14,868` clean training problems.
 - **Empirical Finding (`SMOKE-00`):** Using ChatML `<|im_start|>` tokens on base `Qwen/Qwen2.5-Math-1.5B` collapses greedy output to `0/4` repetition loops, whereas plain `Question: ... Solution:\n` immediately yields clean Euclidean/algebraic derivations and `75%` rollout accuracy on Step 1.
+- **Interim `Run 01 (EVAL-BASE-QWEN25M)` Tier A Greedy Pass@1 ($N=150$):** `procmath_id` = `88.7%`, `procmath_ood` = `65.3%`, `procmath_counterfactual` = `54.7%`, `gsm_symbolic_main` = `46.0%`, `gsm_symbolic_p2` = `34.7%` (-11.3 pp perturbation drop).
 
 ## Run Tracker Summary
 - **Completed:** 1 / 38 (`Run 00: SMOKE-00`)
-- **Running Next:** `prepare-data` (8-gram decontamination audit) → `Runs 01–05` (Untrained Baselines) → `Run 06 (M1-DRGRPO-QWEN25M-S42)`.
+- **Running Now:** `Run 01 (EVAL-BASE-QWEN25M)` (~50% done; `4.88 GB` VRAM, `65 °C`; est. ~45–60m left including `Pass@16`).
+- **Next Planned:** `Runs 02–05` (remaining untrained baselines) → `Run 06 (M1-DRGRPO-QWEN25M-S42)`.
