@@ -33,7 +33,7 @@ def test_preregistered_algorithm_hyperparameters():
 def test_canonical_prompt_templates():
     q = "What is 2 + 2?"
     qm = format_prompt(q, "qwen_math")
-    assert "\\boxed{}" in qm and "<|im_start|>assistant\n" in qm
+    assert "\\boxed{}" in qm and "Solution:\n" in qm
 
     r1 = format_prompt(q, "r1")
     assert "<think>" in r1 and "<answer>" in r1

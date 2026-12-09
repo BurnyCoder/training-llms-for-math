@@ -17,7 +17,22 @@ DEFAULT_MATH_SYSTEM_PROMPT = (
 
 
 def apply_qwen_math_template(question: str) -> str:
-    """Exact Qwen2.5-Math prompt from sail-sg/understand-r1-zero/train_zero_math.py L45-50."""
+    """Verified base-model math prompt for Qwen/Qwen2.5-Math-1.5B (no untrained ChatML tokens).
+
+    Local explanation: Empirical smoke testing (SMOKE-00) confirmed that Qwen2.5-Math-1.5B
+    is a non-ChatML base model whose <|im_start|>/<|im_end|> special tokens are untrained
+    and trigger repetition collapse, whereas plain `Question: ... Solution:\\n` elicits clean
+    step-by-step CoT ending in \\boxed{} (consistent with Liu et al., arXiv:2503.20783 Finding 2/4).
+    """
+    return (
+        f"Question: {question}\n"
+        "Please reason step by step, and put your final answer within \\boxed{}.\n"
+        "Solution:\n"
+    )
+
+
+def apply_qwen_chatml_template(question: str) -> str:
+    """ChatML template from sail-sg/understand-r1-zero (for ChatML/Instruct Qwen models)."""
     return (
         "<|im_start|>system\n"
         "Please reason step by step, and put your final answer within \\boxed{}.<|im_end|>\n"

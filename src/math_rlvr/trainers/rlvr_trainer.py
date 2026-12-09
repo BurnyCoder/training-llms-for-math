@@ -136,14 +136,18 @@ def run_rlvr_training(
     ]
 
     # Configure TRL GRPOConfig strictly from verified trl 1.20 parameters.
-    # For single-prompt batching with G generations, generation_batch_size must be a multiple of G.
-    gen_bsz = max(cfg.num_generations, cfg.per_device_train_batch_size * cfg.num_generations)
+    # Align generation_batch_size with accumulation window (rounded to a multiple of G).
+    raw_window = cfg.per_device_train_batch_size * cfg.gradient_accumulation_steps
+    gen_bsz = max(
+        cfg.num_generations,
+        ((raw_window + cfg.num_generations - 1) // cfg.num_generations) * cfg.num_generations,
+    )
     grpo_args = GRPOConfig(
         output_dir=str(ckpt_dir),
         seed=cfg.seed,
         learning_rate=cfg.learning_rate,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.05,
+        warmup_steps=max(0, int(cfg.max_steps * 0.05)),
         per_device_train_batch_size=cfg.per_device_train_batch_size,
         gradient_accumulation_steps=cfg.gradient_accumulation_steps,
         generation_batch_size=gen_bsz,

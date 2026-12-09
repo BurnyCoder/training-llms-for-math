@@ -65,7 +65,10 @@ def _load_all_eval_summaries(repo_root: Path) -> list[dict[str, Any]]:
         for run_dir in sorted(eval_root.iterdir()):
             sf = run_dir / "summary.json"
             if sf.exists():
-                summaries.append(json.loads(sf.read_text(encoding="utf-8")))
+                parsed = json.loads(sf.read_text(encoding="utf-8"))
+                # Exclude technical smoke checks from scientific paper comparison tables.
+                if parsed.get("paradigm") != "smoke":
+                    summaries.append(parsed)
     summaries.sort(key=lambda s: int(s.get("run_number", 999)))
     return summaries
 

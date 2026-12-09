@@ -141,6 +141,11 @@ def build_tir_rollout_func(cfg: RunConfig, run_logger: RunLogger) -> Callable[[l
                 temperature=1.0,
                 top_p=1.0,
             )
+            if not trace.completion_ids:
+                # Guard against degenerate zero-token generation so TRL logprob slicing never fails.
+                eos_id = tokenizer.eos_token_id if tokenizer.eos_token_id is not None else 0
+                trace.completion_ids = [int(eos_id)]
+                trace.env_mask = [1]
             # Compute token log-probabilities under the sampling policy for TRL's required key.
             full_ids = torch.tensor([p_ids + trace.completion_ids], dtype=torch.long, device=model.device)
             with torch.inference_mode():

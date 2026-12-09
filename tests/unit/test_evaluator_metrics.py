@@ -24,6 +24,9 @@ def test_majority_vote_picks_modal_symbolic_answer():
     comps = ["\\boxed{10}", "\\boxed{10}", "\\boxed{10}", "\\boxed{5}", "\\boxed{7}"]
     assert compute_majority_vote_correct(comps, "10") is True
     assert compute_majority_vote_correct(comps, "5") is False
+    # Verify symbolically equivalent forms merge into one cluster (3 vs 2).
+    equiv_comps = ["\\boxed{0.5}", "\\boxed{\\frac{1}{2}}", "\\boxed{\\frac{2}{4}}", "\\boxed{1}", "\\boxed{1}"]
+    assert compute_majority_vote_correct(equiv_comps, "1/2") is True
 
 
 def test_counterfactual_deltas_calculation():

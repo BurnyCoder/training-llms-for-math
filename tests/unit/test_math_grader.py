@@ -17,6 +17,10 @@ def test_symbolic_equivalence_and_nested_boxed():
     assert grade_math_completion("So \\boxed{42}", "Explanation #### 42").is_correct is True
     assert grade_math_completion("Factor: \\boxed{2^4 * 41}", "2 × 2 × 2 × 2 × 41").is_correct is True
     assert grade_math_completion("Wrong \\boxed{99}", "42").is_correct is False
+    # Lenient eval fallback (require_box=False) credits unboxed prose while strict mode requires \boxed{}.
+    prose = "By Euclidean algorithm, therefore the GCD of 885 and 66 is 3."
+    assert grade_math_completion(prose, "3", require_box=False).is_correct is True
+    assert grade_math_completion(prose, "3", require_box=True).is_correct is False
 
 
 def test_anti_multi_box_reward_hacking():
