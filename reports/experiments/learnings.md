@@ -65,4 +65,10 @@
     - *Perturbation & Distractor Fragility:* `GSM8K` (`68.7%`) drops `-22.7 pp` on `GSM-Symbolic (main)` (`46.0%`) and `-34.0 pp` on `GSM-Symbolic (p2)` (`34.7%`); NoOp distractors drop `ProcMath-Counterfactual` by `-18.0 pp` (`64.0% -> 46.0%`).
     - *Massive Latent `Pass@16` Headroom:* Base `Qwen2.5-Math-1.5B` already achieves `93.8%` `Pass@16` on `MATH-500` (`+40.2 pp` above `Pass@1`), `90.6%` on `ProcMath-OOD`, `75.0%` on `AMC23`, `20.0%` on `AIME24`, and `23.3%` on `AIME25` — cleanly setting up Hypothesis H3!
 
+14. **`transformers 5.27` + `trl 1.20` Hidden KV-Cache Pitfall (`~3×` RLVR Rollout Speedup, `PR #10`):**
+    - *Issue:* During the 5-minute health check on `M1-DRGRPO-QWEN25M-S42` Steps 1–4, 16-sequence rollout steps took `115–125s` (vs. `~35–45s` during eval) while backward took only `7.6–8.5s`.
+    - *Root Cause:* In `transformers 5.27`, `GenerationConfig().use_cache` defaults to `None`, falling back to `model.config.use_cache` which is `False` during training for gradient checkpointing — silently running quadratic $O(L^2)$ attention without KV caching on every rollout token!
+    - *Fix:* Passed `generation_kwargs={"use_cache": True}` to `GRPOConfig` in `rlvr_trainer.py` and `"use_cache": True` in `tir_trainer.py`, keeping `model.config.use_cache=False` for gradient checkpointing while restoring full $O(L)$ KV caching during rollouts.
+
+
 
