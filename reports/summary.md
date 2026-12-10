@@ -1,6 +1,6 @@
 # Executive Scientific Summary
 
-**Completed Runs:** 3 / 38 (2 fully evaluated, 1 actively training)
+**Completed Runs:** 3 / 38 (2 fully evaluated, 0 actively training)
 
 ## Quantitative Comparison Table (95% Bootstrap CIs, Format-Deconfounded)
 
@@ -41,7 +41,7 @@ Comparing format-deconfounded lenient grading against strict `\boxed{}` grading 
 | 04 | `EVAL-BASE-LLAMA32` | A | **PLANNED** | `unsloth/Llama-3.2-1B-Instruct` | Untrained non-Qwen cross-family Llama-3.2-1B-Instruct baseline | H4 |
 | 05 | `EVAL-BASE-QWEN25M-TIR` | A | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Zero-shot Tool-Integrated control (Python/SymPy sandbox, no RL) | H5 |
 | 06 | `M1-DRGRPO-QWEN25M-S42` | B | **DONE** | `Qwen/Qwen2.5-Math-1.5B` | Reference Main Method: Dr. GRPO (loss_type=dr_grpo, scale_rewards=none, beta=0) | H1, H2, H3 |
-| 07 | `M2-DAPO-QWEN25M-S42` | C | **RUNNING** (Step 91/240 (736/1920 rollouts)) | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: DAPO (token-mean, Clip-Higher 0.28, overlong mask+shaping, filter_groups, matched rollouts) | H2 |
+| 07 | `M2-DAPO-QWEN25M-S42` | C | **EVALUATING** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: DAPO (token-mean, Clip-Higher 0.28, overlong mask+shaping, filter_groups, matched rollouts) | H2 |
 | 08 | `M3-DRGRPO-QWEN3-S42` | C | **PLANNED** | `Qwen/Qwen3-1.7B` | Diff vs M1: Qwen3-1.7B backbone (enable_thinking=False, 1024 budget) | H4 |
 | 09 | `M4-DRGRPO-LLAMA32-S42` | C | **PLANNED** | `unsloth/Llama-3.2-1B-Instruct` | Diff vs M1: Non-Qwen cross-family Llama-3.2-1B-Instruct backbone | H4 |
 | 10 | `C1-RAND05-QWEN25M-S42` | D | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: Spurious random0.5 Bernoulli(0.5) reward (clipping active, num_iterations=2) | H1 |
