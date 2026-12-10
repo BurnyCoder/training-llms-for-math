@@ -63,10 +63,26 @@ def _cmd_train(args: argparse.Namespace) -> None:
         from math_rlvr.trainers.rlvr_trainer import run_rlvr_training
 
         if cfg.init_adapter_run_id is None:
-            # Run inline SFT warm-start stage first when no external SFT run_id is referenced.
-            sft_cfg = cfg.model_copy(update={"run_id": f"{cfg.run_id}-SFTSTAGE", "paradigm": "sft", "loss_type": "sft"})
+            # Run inline SFT warm-start stage first when no external SFT run_id is referenced (matches Run 27 specs).
+            sft_cfg = cfg.model_copy(
+                update={
+                    "run_id": f"{cfg.run_id}-SFTSTAGE",
+                    "paradigm": "sft",
+                    "loss_type": "sft",
+                    "learning_rate": 5.0e-5,
+                    "max_completion_length": 2048,
+                    "max_steps": 200,
+                }
+            )
             run_sft_training(sft_cfg, RunLogger(sft_cfg.run_id, echo_generations=False), resume=not args.no_resume)
-            cfg = cfg.model_copy(update={"init_adapter_run_id": sft_cfg.run_id, "lora_r": 16, "lora_alpha": 32, "train_dataset": "mix_train"})
+            cfg = cfg.model_copy(
+                update={
+                    "init_adapter_run_id": sft_cfg.run_id,
+                    "lora_r": 16,
+                    "lora_alpha": 32,
+                    "train_dataset": "mix_train",
+                }
+            )
         summary = run_rlvr_training(cfg, logger, resume=not args.no_resume)
     elif cfg.paradigm == "tir_rlvr":
         from math_rlvr.trainers.tir_trainer import run_tir_rlvr_training

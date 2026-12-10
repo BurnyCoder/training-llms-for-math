@@ -89,12 +89,13 @@ class RunConfig(BaseModel):
     learning_rate: float = 2e-5
     num_generations: int = 4
     per_device_train_batch_size: int = 1
-    gradient_accumulation_steps: int = 8
+    gradient_accumulation_steps: int = 16
     max_prompt_length: int = 400
     max_completion_length: int = 1024
-    max_steps: int = 120
-    max_total_rollouts: int = 3840
-    save_steps: int = 25
+    # Exact Track 1 rollout-budget parity: (240 / num_iterations=2) * gen_bsz(16) = 1,920 rollouts (~1.6h/run on RTX 5070).
+    max_steps: int = 240
+    max_total_rollouts: int = 1920
+    save_steps: int = 40
     seed: int = 42
     train_dataset: str = "mix_train"
     eval_tiers: list[str] = Field(default_factory=lambda: ["A", "B", "C"])

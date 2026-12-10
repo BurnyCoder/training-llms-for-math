@@ -1,12 +1,16 @@
 """Unit tests for unbiased Pass@k, Maj@k, counterfactual deltas, and error taxonomy."""
 
+from types import SimpleNamespace
+
 import pytest
 
 from math_rlvr.eval.evaluator import (
+    EVAL_BENCHMARK_SEED,
     classify_error,
     compute_counterfactual_deltas,
     compute_majority_vote_correct,
     compute_pass_at_k,
+    get_eos_token_ids,
 )
 from math_rlvr.verifiers.math_grader import GradeResult
 
@@ -51,3 +55,11 @@ def test_error_taxonomy_buckets():
     assert classify_error(GradeResult(None, False, 0, False), hit_max_tokens=True) == "truncated_no_box"
     assert classify_error(GradeResult(None, False, 0, False), hit_max_tokens=False) == "format_no_answer"
     assert classify_error(GradeResult("7", True, 1, False), hit_max_tokens=False) == "wrong_boxed_reasoning"
+
+
+def test_get_eos_token_ids_handles_multi_eos_and_dedup():
+    # Mirrors Llama-3.2-1B-Instruct generation_config list [128001, 128008, 128009].
+    model = SimpleNamespace(generation_config=SimpleNamespace(eos_token_id=[128001, 128008, 128009]))
+    tok = SimpleNamespace(eos_token_id=128009)
+    assert get_eos_token_ids(model, tok) == [128001, 128008, 128009]
+    assert EVAL_BENCHMARK_SEED == 42

@@ -45,3 +45,22 @@ def test_canonical_prompt_templates():
     q3_on = format_prompt(q, "qwen3_think")
     assert "<think>\n\n</think>" in q3_off
     assert "<think>\n\n</think>" not in q3_on
+
+
+def test_track1_matched_rollout_budget_parity():
+    # Every Track 1 comparison run must consume the exact same 1,920 rollout budget (Red-Team Finding 2).
+    for run_id in (
+        "M1-DRGRPO-QWEN25M-S42",
+        "M2-DAPO-QWEN25M-S42",
+        "C1-RAND05-QWEN25M-S42",
+        "C2-FORMAT-QWEN25M-S42",
+        "B1-GRPO-QWEN25M-S42",
+        "B2-RFT-QWEN25M-S42",
+        "A1-CLIPOFF-RAND05-QWEN25M",
+    ):
+        cfg = get_run_config(run_id)
+        assert cfg.max_total_rollouts == 1920
+        if cfg.paradigm == "rlvr":
+            gen_bsz = cfg.per_device_train_batch_size * cfg.gradient_accumulation_steps
+            expected_rollouts = (cfg.max_steps // cfg.num_iterations) * gen_bsz
+            assert expected_rollouts == 1920, f"{run_id}: expected 1920 rollouts, got {expected_rollouts}"

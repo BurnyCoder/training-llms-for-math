@@ -130,44 +130,70 @@ def run_rft_training(cfg: RunConfig, run_logger: RunLogger, resume: bool = True)
     tracker = RolloutBudgetTracker(max_total_rollouts=cfg.max_total_rollouts)
     accepted_pairs: list[tuple[str, str]] = []
 
+    from math_rlvr.eval.evaluator import get_eos_token_ids
+
     n_prompts = min(len(examples), max(1, cfg.max_total_rollouts // cfg.num_generations))
     run_logger.info(
         f"RFT sampling phase: {n_prompts} prompts x {cfg.num_generations} rollouts = {n_prompts * cfg.num_generations} matched rollouts."
     )
+    eos_list = get_eos_token_ids(model, tokenizer)
+    eos_arg = eos_list if len(eos_list) > 1 else (eos_list[0] if eos_list else tokenizer.eos_token_id)
 
+    # Generate 4 prompts x 4 rollouts = 16 parallel sequences per GPU batch (~3.5x faster on RTX 5070).
+    prompt_batch = 4
     with torch.inference_mode():
-        for idx, ex in enumerate(examples[:n_prompts]):
-            prompt = format_prompt(ex.question, cfg.template, tokenizer=tokenizer)
-            enc = tokenizer(prompt, return_tensors="pt", truncation=True, max_length=cfg.max_prompt_length).to(model.device)
-            gen = model.generate(
-                **enc,
-                max_new_tokens=cfg.max_completion_length,
-                do_sample=True,
-                temperature=0.8,
-                top_p=0.95,
-                num_return_sequences=cfg.num_generations,
-                pad_token_id=tokenizer.pad_token_id,
-            )
-            prompt_len = enc["input_ids"].shape[1]
-            for g_i in range(cfg.num_generations):
-                comp = tokenizer.decode(gen[g_i, prompt_len:], skip_special_tokens=True)
-                verdict = grade_math_completion(comp, ex.ground_truth, require_box=True)
-                tracker.total_rollouts += 1
-                tracker.total_scorable += 1
-                if verdict.is_correct:
-                    tracker.total_true_correct += 1
-                    accepted_pairs.append((prompt, comp + (tokenizer.eos_token or "")))
-                run_logger.log_generation(
-                    phase="rft_sample",
-                    step=idx,
-                    example_id=f"{ex.id}_g{g_i}",
-                    prompt=prompt,
-                    completion=comp,
-                    ground_truth=ex.ground_truth,
-                    extracted_answer=verdict.extracted,
-                    is_correct=verdict.is_correct,
-                    reward=1.0 if verdict.is_correct else 0.0,
+        idx = 0
+        while idx < n_prompts:
+            chunk = examples[idx : min(idx + prompt_batch, n_prompts)]
+            prompts = [format_prompt(ex.question, cfg.template, tokenizer=tokenizer) for ex in chunk]
+            enc = tokenizer(
+                prompts,
+                return_tensors="pt",
+                padding=True,
+                truncation=True,
+                max_length=cfg.max_prompt_length,
+            ).to(model.device)
+            try:
+                gen = model.generate(
+                    **enc,
+                    max_new_tokens=cfg.max_completion_length,
+                    do_sample=True,
+                    temperature=0.8,
+                    top_p=0.95,
+                    num_return_sequences=cfg.num_generations,
+                    pad_token_id=tokenizer.pad_token_id,
+                    eos_token_id=eos_arg,
                 )
+            except torch.cuda.OutOfMemoryError:
+                torch.cuda.empty_cache()
+                if prompt_batch > 1:
+                    prompt_batch = max(1, prompt_batch // 2)
+                    continue
+                raise
+
+            prompt_len = enc["input_ids"].shape[1]
+            for c_i, (ex, prompt) in enumerate(zip(chunk, prompts)):
+                for g_i in range(cfg.num_generations):
+                    row_idx = c_i * cfg.num_generations + g_i
+                    comp = tokenizer.decode(gen[row_idx, prompt_len:], skip_special_tokens=True)
+                    verdict = grade_math_completion(comp, ex.ground_truth, require_box=True)
+                    tracker.total_rollouts += 1
+                    tracker.total_scorable += 1
+                    if verdict.is_correct:
+                        tracker.total_true_correct += 1
+                        accepted_pairs.append((prompt, comp + (tokenizer.eos_token or "")))
+                    run_logger.log_generation(
+                        phase="rft_sample",
+                        step=idx + c_i,
+                        example_id=f"{ex.id}_g{g_i}",
+                        prompt=prompt,
+                        completion=comp,
+                        ground_truth=ex.ground_truth,
+                        extracted_answer=verdict.extracted,
+                        is_correct=verdict.is_correct,
+                        reward=1.0 if verdict.is_correct else 0.0,
+                    )
+            idx += len(chunk)
 
     if not accepted_pairs:
         raise RuntimeError(f"RFT sampling produced 0 verified completions for {cfg.run_id}!")
