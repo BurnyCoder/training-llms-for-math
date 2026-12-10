@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from math_rlvr.config import REPO_ROOT, load_run_registry
+from math_rlvr.eval.evaluator import _summarize_greedy_records, compute_pass_at_k
 from math_rlvr.reporting.paper_gen import generate_and_compile_paper
 from math_rlvr.reporting.plots import (
     plot_accuracy_comparison,
@@ -58,17 +59,84 @@ def _replace_marker_block(path: Path, start_tag: str, end_tag: str, new_body: st
         path.write_text(updated, encoding="utf-8")
 
 
+def _synthesize_completed_greedy_summary(run_dir: Path, cfg: Any) -> dict[str, Any] | None:
+    """Build a read-only summary when all 11 greedy JSONLs are complete while Pass@16 is still finishing."""
+    expected_greedy = {
+        "procmath_id": 150,
+        "procmath_ood": 150,
+        "procmath_counterfactual": 150,
+        "gsm_symbolic_main": 150,
+        "gsm_symbolic_p2": 150,
+        "gsm_plus_solvable": 150,
+        "gsm8k": 150,
+        "math500": 150,
+        "amc23": 40,
+        "aime24": 30,
+        "aime25": 30,
+    }
+    expected_pk = {"math500": 32, "procmath_ood": 32, "amc23": 40, "aime24": 30, "aime25": 30}
+    benches: dict[str, Any] = {}
+    is_tir = cfg.template == "tir_base_0309"
+    for bname, req_n in expected_greedy.items():
+        gp = run_dir / f"{bname}_greedy.jsonl"
+        rows = _read_jsonl(gp)
+        if len(rows) < req_n:
+            return None
+        bm = _summarize_greedy_records(rows[:req_n], bname, is_tir=is_tir)
+        pkp = run_dir / f"{bname}_passk.jsonl"
+        if bname in expected_pk and pkp.exists():
+            pk_rows = _read_jsonl(pkp)
+            if len(pk_rows) >= expected_pk[bname]:
+                pk_slice = pk_rows[: expected_pk[bname]]
+                ks = [1, 4, 8, 16]
+                denom = len(pk_slice)
+                sampled: dict[str, Any] = {
+                    "n_scorable": denom,
+                    "n_samples": 16,
+                    "avg_at_n": round(sum(int(r["n_correct"]) / max(1, int(r["n_samples"])) for r in pk_slice) / denom, 4),
+                }
+                for k in ks:
+                    sampled[f"pass_at_{k}"] = round(
+                        sum(compute_pass_at_k(int(r["n_samples"]), int(r["n_correct"]), k) for r in pk_slice) / denom,
+                        4,
+                    )
+                bm["sampled"] = sampled
+        benches[bname] = bm
+    return {
+        "run_id": cfg.run_id,
+        "run_number": cfg.run_number,
+        "stage": cfg.stage,
+        "category": cfg.category,
+        "paradigm": cfg.paradigm,
+        "model_id": cfg.model_id,
+        "template": cfg.template,
+        "loss_type": cfg.loss_type,
+        "reward_mode": cfg.reward_mode,
+        "seed": cfg.seed,
+        "eval_complete": False,
+        "benchmarks": benches,
+    }
+
+
 def _load_all_eval_summaries(repo_root: Path) -> list[dict[str, Any]]:
     eval_root = repo_root / "results" / "evals"
+    reg = load_run_registry()
     summaries: list[dict[str, Any]] = []
     if eval_root.exists():
         for run_dir in sorted(eval_root.iterdir()):
+            if not run_dir.is_dir():
+                continue
             sf = run_dir / "summary.json"
             if sf.exists():
                 parsed = json.loads(sf.read_text(encoding="utf-8"))
+                parsed.setdefault("eval_complete", True)
                 # Exclude technical smoke checks from scientific paper comparison tables.
                 if parsed.get("paradigm") != "smoke":
                     summaries.append(parsed)
+            elif run_dir.name in reg and reg[run_dir.name].paradigm != "smoke":
+                snap = _synthesize_completed_greedy_summary(run_dir, reg[run_dir.name])
+                if snap is not None:
+                    summaries.append(snap)
     summaries.sort(key=lambda s: int(s.get("run_number", 999)))
     return summaries
 
@@ -169,7 +237,8 @@ def build_all_reports(repo_root: Path | None = None, compile_pdf: bool = True) -
 
     # 2c. Build live 38-run execution status & diff matrix from configs/runs.yaml + results/ + logs/.
     run_status_matrix: list[dict[str, Any]] = []
-    eval_done_ids = {s["run_id"] for s in summaries}
+    eval_done_ids = {s["run_id"] for s in summaries if s.get("eval_complete", True)}
+    eval_partial_ids = {s["run_id"] for s in summaries if not s.get("eval_complete", True)}
     smoke_done = (root / "results" / "runs" / "SMOKE-00" / "train_summary.json").exists()
     for cfg in load_run_registry().values():
         train_done = (root / "results" / "runs" / cfg.run_id / "train_summary.json").exists()
@@ -177,9 +246,12 @@ def build_all_reports(repo_root: Path | None = None, compile_pdf: bool = True) -
         if cfg.run_id in eval_done_ids or (cfg.paradigm == "smoke" and smoke_done):
             st_label = "DONE"
             detail = "Evaluated & published" if cfg.run_id in eval_done_ids else "Smoke verified"
+        elif cfg.run_id in eval_partial_ids:
+            st_label = "EVALUATING"
+            detail = "11/11 greedy + MATH-500 Pass@16 done; Tier C Pass@16 finishing"
         elif train_done:
             st_label = "EVALUATING"
-            detail = "Trained; evaluation pending"
+            detail = "Trained; evaluation running"
         elif log_rows:
             last_step = int(log_rows[-1].get("step", 0))
             rollouts = int(log_rows[-1].get("total_rollouts", 0))
@@ -319,7 +391,7 @@ def build_all_reports(repo_root: Path | None = None, compile_pdf: bool = True) -
     ]
     for r in run_status_matrix:
         if r["status"] in {"DONE", "RUNNING", "EVALUATING"} or r["run_number"] in {2, 3, 4, 5, 7, 8, 9, 10, 11, 14, 15, 16, 18, 21, 27, 28, 31, 33, 35}:
-            st_badge = f"**{r['status']}** ({r['progress_detail']})" if r["status"] == "RUNNING" else f"**{r['status']}**"
+            st_badge = f"**{r['status']}** ({r['progress_detail']})" if r["status"] in {"RUNNING", "EVALUATING"} else f"**{r['status']}**"
             hyps = ", ".join(r["hypothesis_tags"]) if r["hypothesis_tags"] else "—"
             st_lines.append(
                 f"| {r['run_number']:02d} | `{r['run_id']}` | {r['stage']} | {st_badge} | `{r['model_id']}` | {r['diff_from_reference']} | {hyps} |"

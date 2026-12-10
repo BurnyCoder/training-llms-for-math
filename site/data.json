@@ -267,7 +267,8 @@
             "pass_at_16": 0.2667
           }
         }
-      }
+      },
+      "eval_complete": true
     },
     {
       "run_id": "M1-DRGRPO-QWEN25M-S42",
@@ -533,6 +534,231 @@
             "pass_at_16": 0.2333
           }
         }
+      },
+      "eval_complete": true
+    },
+    {
+      "run_id": "M2-DAPO-QWEN25M-S42",
+      "run_number": 7,
+      "stage": "C",
+      "category": "Main Method",
+      "paradigm": "rlvr",
+      "model_id": "Qwen/Qwen2.5-Math-1.5B",
+      "template": "qwen_math",
+      "loss_type": "dapo",
+      "reward_mode": "true_math",
+      "seed": 42,
+      "eval_complete": false,
+      "benchmarks": {
+        "procmath_id": {
+          "benchmark": "procmath_id",
+          "n_total": 150,
+          "n_scorable": 150,
+          "n_correct": 135,
+          "pass_at_1_greedy": 0.9,
+          "pass_at_1_strict_box": 0.9,
+          "avg_completion_tokens": 182.1,
+          "acc_per_1k_tokens": 4.9423,
+          "truncation_rate": 0.0067,
+          "box_format_rate": 0.98,
+          "taxonomy": {
+            "correct": 135,
+            "wrong_boxed_reasoning": 12,
+            "wrong_unboxed": 2,
+            "truncated_no_box": 1
+          }
+        },
+        "procmath_ood": {
+          "benchmark": "procmath_ood",
+          "n_total": 150,
+          "n_scorable": 150,
+          "n_correct": 102,
+          "pass_at_1_greedy": 0.68,
+          "pass_at_1_strict_box": 0.5733,
+          "avg_completion_tokens": 292.2,
+          "acc_per_1k_tokens": 2.3273,
+          "truncation_rate": 0.02,
+          "box_format_rate": 0.8267,
+          "taxonomy": {
+            "wrong_boxed_reasoning": 38,
+            "correct": 102,
+            "wrong_unboxed": 7,
+            "truncated_no_box": 3
+          }
+        },
+        "procmath_counterfactual": {
+          "benchmark": "procmath_counterfactual",
+          "n_total": 150,
+          "n_scorable": 150,
+          "n_correct": 139,
+          "pass_at_1_greedy": 0.9267,
+          "pass_at_1_strict_box": 0.92,
+          "avg_completion_tokens": 294.7,
+          "acc_per_1k_tokens": 3.1442,
+          "truncation_rate": 0.0333,
+          "box_format_rate": 0.9933,
+          "taxonomy": {
+            "correct": 139,
+            "wrong_boxed_reasoning": 11
+          },
+          "counterfactual_deltas": {
+            "n_pairs": 50.0,
+            "base_acc": 0.92,
+            "num_swap_acc": 0.9,
+            "noop_distractor_acc": 0.96,
+            "delta_num_swap": -0.02,
+            "delta_noop_distractor": 0.04
+          }
+        },
+        "gsm_symbolic_main": {
+          "benchmark": "gsm_symbolic_main",
+          "n_total": 150,
+          "n_scorable": 150,
+          "n_correct": 103,
+          "pass_at_1_greedy": 0.6867,
+          "pass_at_1_strict_box": 0.6667,
+          "avg_completion_tokens": 291.3,
+          "acc_per_1k_tokens": 2.3573,
+          "truncation_rate": 0.0067,
+          "box_format_rate": 0.96,
+          "taxonomy": {
+            "correct": 103,
+            "wrong_boxed_reasoning": 44,
+            "wrong_unboxed": 2,
+            "truncated_no_box": 1
+          }
+        },
+        "gsm_symbolic_p2": {
+          "benchmark": "gsm_symbolic_p2",
+          "n_total": 150,
+          "n_scorable": 150,
+          "n_correct": 65,
+          "pass_at_1_greedy": 0.4333,
+          "pass_at_1_strict_box": 0.4333,
+          "avg_completion_tokens": 467.4,
+          "acc_per_1k_tokens": 0.9271,
+          "truncation_rate": 0.0067,
+          "box_format_rate": 0.9667,
+          "taxonomy": {
+            "wrong_boxed_reasoning": 80,
+            "correct": 65,
+            "wrong_unboxed": 4,
+            "truncated_no_box": 1
+          }
+        },
+        "gsm_plus_solvable": {
+          "benchmark": "gsm_plus_solvable",
+          "n_total": 150,
+          "n_scorable": 150,
+          "n_correct": 112,
+          "pass_at_1_greedy": 0.7467,
+          "pass_at_1_strict_box": 0.7333,
+          "avg_completion_tokens": 327.8,
+          "acc_per_1k_tokens": 2.278,
+          "truncation_rate": 0.0,
+          "box_format_rate": 0.98,
+          "taxonomy": {
+            "correct": 112,
+            "wrong_boxed_reasoning": 37,
+            "wrong_unboxed": 1
+          }
+        },
+        "gsm8k": {
+          "benchmark": "gsm8k",
+          "n_total": 150,
+          "n_scorable": 150,
+          "n_correct": 126,
+          "pass_at_1_greedy": 0.84,
+          "pass_at_1_strict_box": 0.84,
+          "avg_completion_tokens": 298.0,
+          "acc_per_1k_tokens": 2.8185,
+          "truncation_rate": 0.0,
+          "box_format_rate": 1.0,
+          "taxonomy": {
+            "correct": 126,
+            "wrong_boxed_reasoning": 24
+          }
+        },
+        "math500": {
+          "benchmark": "math500",
+          "n_total": 150,
+          "n_scorable": 150,
+          "n_correct": 96,
+          "pass_at_1_greedy": 0.64,
+          "pass_at_1_strict_box": 0.6333,
+          "avg_completion_tokens": 530.5,
+          "acc_per_1k_tokens": 1.2065,
+          "truncation_rate": 0.1,
+          "box_format_rate": 0.8667,
+          "taxonomy": {
+            "correct": 96,
+            "truncated_no_box": 14,
+            "wrong_boxed_reasoning": 35,
+            "wrong_unboxed": 5
+          },
+          "sampled": {
+            "n_scorable": 32,
+            "n_samples": 16,
+            "avg_at_n": 0.5938,
+            "pass_at_1": 0.5938,
+            "pass_at_4": 0.7921,
+            "pass_at_8": 0.8646,
+            "pass_at_16": 0.9062
+          }
+        },
+        "amc23": {
+          "benchmark": "amc23",
+          "n_total": 40,
+          "n_scorable": 40,
+          "n_correct": 18,
+          "pass_at_1_greedy": 0.45,
+          "pass_at_1_strict_box": 0.325,
+          "avg_completion_tokens": 666.5,
+          "acc_per_1k_tokens": 0.6752,
+          "truncation_rate": 0.225,
+          "box_format_rate": 0.7,
+          "taxonomy": {
+            "correct": 18,
+            "truncated_no_box": 7,
+            "wrong_boxed_reasoning": 15
+          }
+        },
+        "aime24": {
+          "benchmark": "aime24",
+          "n_total": 30,
+          "n_scorable": 30,
+          "n_correct": 2,
+          "pass_at_1_greedy": 0.0667,
+          "pass_at_1_strict_box": 0.0667,
+          "avg_completion_tokens": 749.1,
+          "acc_per_1k_tokens": 0.089,
+          "truncation_rate": 0.2333,
+          "box_format_rate": 0.6667,
+          "taxonomy": {
+            "wrong_boxed_reasoning": 18,
+            "wrong_unboxed": 3,
+            "truncated_no_box": 7,
+            "correct": 2
+          }
+        },
+        "aime25": {
+          "benchmark": "aime25",
+          "n_total": 30,
+          "n_scorable": 30,
+          "n_correct": 1,
+          "pass_at_1_greedy": 0.0333,
+          "pass_at_1_strict_box": 0.0,
+          "avg_completion_tokens": 826.5,
+          "acc_per_1k_tokens": 0.0403,
+          "truncation_rate": 0.4667,
+          "box_format_rate": 0.4667,
+          "taxonomy": {
+            "wrong_boxed_reasoning": 14,
+            "truncated_no_box": 14,
+            "wrong_unboxed": 1,
+            "correct": 1
+          }
+        }
       }
     }
   ],
@@ -567,7 +793,7 @@
       "discordant_b_only": 10,
       "mcnemar_p": 0.09228515625,
       "cohens_h": -0.159,
-      "holm_p": 0.64599609375
+      "holm_p": 1.0
     },
     {
       "run_a": "M1-DRGRPO-QWEN25M-S42",
@@ -583,7 +809,7 @@
       "discordant_b_only": 10,
       "mcnemar_p": 0.007632078602910042,
       "cohens_h": 0.2445,
-      "holm_p": 0.061056628823280334
+      "holm_p": 0.11448117904365063
     },
     {
       "run_a": "M1-DRGRPO-QWEN25M-S42",
@@ -599,7 +825,7 @@
       "discordant_b_only": 14,
       "mcnemar_p": 0.14330665429588407,
       "cohens_h": 0.1358,
-      "holm_p": 0.8598399257753044
+      "holm_p": 1.0
     },
     {
       "run_a": "M1-DRGRPO-QWEN25M-S42",
@@ -615,7 +841,7 @@
       "discordant_b_only": 10,
       "mcnemar_p": 0.1849333420395851,
       "cohens_h": 0.1144,
-      "holm_p": 0.8598399257753044
+      "holm_p": 1.0
     },
     {
       "run_a": "M1-DRGRPO-QWEN25M-S42",
@@ -631,7 +857,7 @@
       "discordant_b_only": 7,
       "mcnemar_p": 0.18924713134765625,
       "cohens_h": 0.1147,
-      "holm_p": 0.8598399257753044
+      "holm_p": 1.0
     },
     {
       "run_a": "M1-DRGRPO-QWEN25M-S42",
@@ -663,7 +889,135 @@
       "discordant_b_only": 3,
       "mcnemar_p": 0.14599609375,
       "cohens_h": 0.3162,
-      "holm_p": 0.8598399257753044
+      "holm_p": 1.0
+    },
+    {
+      "run_a": "M2-DAPO-QWEN25M-S42",
+      "run_b": "EVAL-BASE-QWEN25M",
+      "benchmark": "procmath_ood",
+      "n_paired": 150,
+      "acc_a": 0.68,
+      "acc_b": 0.6533,
+      "delta_pp": 2.67,
+      "ci_low_pp": -2.67,
+      "ci_high_pp": 8.0,
+      "discordant_a_only": 11,
+      "discordant_b_only": 7,
+      "mcnemar_p": 0.480682373046875,
+      "cohens_h": 0.0566,
+      "holm_p": 1.0
+    },
+    {
+      "run_a": "M2-DAPO-QWEN25M-S42",
+      "run_b": "EVAL-BASE-QWEN25M",
+      "benchmark": "procmath_counterfactual",
+      "n_paired": 150,
+      "acc_a": 0.9267,
+      "acc_b": 0.9267,
+      "delta_pp": 0.0,
+      "ci_low_pp": -4.67,
+      "ci_high_pp": 4.67,
+      "discordant_a_only": 6,
+      "discordant_b_only": 6,
+      "mcnemar_p": 1.0,
+      "cohens_h": 0.0,
+      "holm_p": 1.0
+    },
+    {
+      "run_a": "M2-DAPO-QWEN25M-S42",
+      "run_b": "EVAL-BASE-QWEN25M",
+      "benchmark": "gsm_symbolic_main",
+      "n_paired": 150,
+      "acc_a": 0.6867,
+      "acc_b": 0.6267,
+      "delta_pp": 6.0,
+      "ci_low_pp": 0.0,
+      "ci_high_pp": 12.67,
+      "discordant_a_only": 16,
+      "discordant_b_only": 7,
+      "mcnemar_p": 0.0931396484375,
+      "cohens_h": 0.1265,
+      "holm_p": 1.0
+    },
+    {
+      "run_a": "M2-DAPO-QWEN25M-S42",
+      "run_b": "EVAL-BASE-QWEN25M",
+      "benchmark": "gsm_symbolic_p2",
+      "n_paired": 150,
+      "acc_a": 0.4333,
+      "acc_b": 0.3733,
+      "delta_pp": 6.0,
+      "ci_low_pp": -0.67,
+      "ci_high_pp": 12.67,
+      "discordant_a_only": 18,
+      "discordant_b_only": 9,
+      "mcnemar_p": 0.12207812070846558,
+      "cohens_h": 0.1224,
+      "holm_p": 1.0
+    },
+    {
+      "run_a": "M2-DAPO-QWEN25M-S42",
+      "run_b": "EVAL-BASE-QWEN25M",
+      "benchmark": "gsm_plus_solvable",
+      "n_paired": 150,
+      "acc_a": 0.7467,
+      "acc_b": 0.6533,
+      "delta_pp": 9.33,
+      "ci_low_pp": 4.0,
+      "ci_high_pp": 14.67,
+      "discordant_a_only": 16,
+      "discordant_b_only": 2,
+      "mcnemar_p": 0.001312255859375,
+      "cohens_h": 0.2042,
+      "holm_p": 0.02099609375
+    },
+    {
+      "run_a": "M2-DAPO-QWEN25M-S42",
+      "run_b": "EVAL-BASE-QWEN25M",
+      "benchmark": "gsm8k",
+      "n_paired": 150,
+      "acc_a": 0.84,
+      "acc_b": 0.7667,
+      "delta_pp": 7.33,
+      "ci_low_pp": 2.0,
+      "ci_high_pp": 12.67,
+      "discordant_a_only": 14,
+      "discordant_b_only": 3,
+      "mcnemar_p": 0.012725830078125,
+      "cohens_h": 0.1852,
+      "holm_p": 0.17816162109375
+    },
+    {
+      "run_a": "M2-DAPO-QWEN25M-S42",
+      "run_b": "EVAL-BASE-QWEN25M",
+      "benchmark": "math500",
+      "n_paired": 150,
+      "acc_a": 0.64,
+      "acc_b": 0.6067,
+      "delta_pp": 3.33,
+      "ci_low_pp": -2.0,
+      "ci_high_pp": 9.33,
+      "discordant_a_only": 12,
+      "discordant_b_only": 7,
+      "mcnemar_p": 0.359283447265625,
+      "cohens_h": 0.0688,
+      "holm_p": 1.0
+    },
+    {
+      "run_a": "M2-DAPO-QWEN25M-S42",
+      "run_b": "EVAL-BASE-QWEN25M",
+      "benchmark": "amc23",
+      "n_paired": 40,
+      "acc_a": 0.45,
+      "acc_b": 0.275,
+      "delta_pp": 17.5,
+      "ci_low_pp": 0.0,
+      "ci_high_pp": 35.0,
+      "discordant_a_only": 10,
+      "discordant_b_only": 3,
+      "mcnemar_p": 0.09228515625,
+      "cohens_h": 0.3666,
+      "holm_p": 1.0
     }
   ],
   "metrics_by_run": {
@@ -16665,6 +17019,83 @@
         "gpu_vram_used_mb": 6257.0,
         "gpu_temp_c": 66.0,
         "gpu_util_pct": 22.0
+      },
+      {
+        "timestamp": "2026-12-10T15:11:01.019+00:00",
+        "run_id": "M2-DAPO-QWEN25M-S42",
+        "step": 0,
+        "eval/procmath_id/pass1": 0.9,
+        "eval/procmath_id/avg_tok": 182.1
+      },
+      {
+        "timestamp": "2026-12-10T15:16:48.428+00:00",
+        "run_id": "M2-DAPO-QWEN25M-S42",
+        "step": 0,
+        "eval/procmath_ood/pass1": 0.68,
+        "eval/procmath_ood/avg_tok": 292.2
+      },
+      {
+        "timestamp": "2026-12-10T15:23:41.496+00:00",
+        "run_id": "M2-DAPO-QWEN25M-S42",
+        "step": 0,
+        "eval/procmath_counterfactual/pass1": 0.9267,
+        "eval/procmath_counterfactual/avg_tok": 294.7
+      },
+      {
+        "timestamp": "2026-12-10T15:29:08.969+00:00",
+        "run_id": "M2-DAPO-QWEN25M-S42",
+        "step": 0,
+        "eval/gsm_symbolic_main/pass1": 0.6867,
+        "eval/gsm_symbolic_main/avg_tok": 291.3
+      },
+      {
+        "timestamp": "2026-12-10T15:36:20.869+00:00",
+        "run_id": "M2-DAPO-QWEN25M-S42",
+        "step": 0,
+        "eval/gsm_symbolic_p2/pass1": 0.4333,
+        "eval/gsm_symbolic_p2/avg_tok": 467.4
+      },
+      {
+        "timestamp": "2026-12-10T15:42:25.206+00:00",
+        "run_id": "M2-DAPO-QWEN25M-S42",
+        "step": 0,
+        "eval/gsm_plus_solvable/pass1": 0.7467,
+        "eval/gsm_plus_solvable/avg_tok": 327.8
+      },
+      {
+        "timestamp": "2026-12-10T15:47:02.876+00:00",
+        "run_id": "M2-DAPO-QWEN25M-S42",
+        "step": 0,
+        "eval/gsm8k/pass1": 0.84,
+        "eval/gsm8k/avg_tok": 298.0
+      },
+      {
+        "timestamp": "2026-12-10T15:56:00.817+00:00",
+        "run_id": "M2-DAPO-QWEN25M-S42",
+        "step": 0,
+        "eval/math500/pass1": 0.64,
+        "eval/math500/avg_tok": 530.5
+      },
+      {
+        "timestamp": "2026-12-10T15:58:42.088+00:00",
+        "run_id": "M2-DAPO-QWEN25M-S42",
+        "step": 0,
+        "eval/amc23/pass1": 0.45,
+        "eval/amc23/avg_tok": 666.5
+      },
+      {
+        "timestamp": "2026-12-10T16:00:35.629+00:00",
+        "run_id": "M2-DAPO-QWEN25M-S42",
+        "step": 0,
+        "eval/aime24/pass1": 0.0667,
+        "eval/aime24/avg_tok": 749.1
+      },
+      {
+        "timestamp": "2026-12-10T16:02:26.453+00:00",
+        "run_id": "M2-DAPO-QWEN25M-S42",
+        "step": 0,
+        "eval/aime25/pass1": 0.0333,
+        "eval/aime25/avg_tok": 826.5
       }
     ],
     "SMOKE-00": [
@@ -16766,18 +17197,23 @@
   "qualitative_examples": [
     {
       "benchmark": "procmath_ood",
-      "id": "randcalc_ood_93000_13",
-      "question": "Compute the exact value of the following expression and write your final answer as an integer or simplified fraction inside \\boxed{}:\n$$30 + \\frac{3}{(\\frac{(23 + \\frac{11}{9})}{31})}$$",
-      "ground_truth": "\\frac{7377}{218}",
+      "id": "randcalc_ood_93000_1",
+      "question": "Compute the exact value of the following expression and write your final answer as an integer or simplified fraction inside \\boxed{}:\n$$((27 \\times (\\frac{5}{4} + 15 \\times \\frac{5}{5})) \\times 13) \\times 32$$",
+      "ground_truth": "182520",
       "responses": {
         "EVAL-BASE-QWEN25M": {
-          "completion": "$$30 + \\frac{3}{(\\frac{(23 + \\frac{11}{9})}{31})}$$\nFirst, simplify the denominator:\n$$30 + \\frac{3}{(\\frac{23 + \\frac{11}{9}}{31})}$$\n$$30 + \\frac{3}{(\\frac{207 + 11}{279})}$$\n$$30 + \\frac{3}{(\\frac{218}{279})}$$\nNow, simplify the fraction:\n$$30 + \\frac{3 \\times 279}{218}$$\n$$30 + \\frac{837}{218}$$\nTo combine the terms, find a common denominator:\n$$\\frac{30 \\times 218}{218} + \\frac{837}{218}$$\n$$\\frac{6540 + 837}{218}$$\n$$\\frac{7377}{218}$$\nThis fraction can be simplified by dividing both the numerator and the denominator by their greatest common divisor, which is 1 in this case, so the fraction is already in its simplest form. However, to express it as a mixed number, we divide 7377 by 218:\n$$33 \\frac{153}{218}$$\nThis is the exact value of the expression.",
-          "extracted_answer": "\\frac{153}{218}",
+          "completion": "$$((27 \\times (\\frac{5}{4} + 15 \\times \\frac{5}{5})) \\times 13) \\times 32$$\nFirst, simplify the expression inside the parentheses:\n$$= (27 \\times (\\frac{5}{4} + 15)) \\times 13) \\times 32$$\n$$= (27 \\times (\\frac{5}{4} + \\frac{60}{4})) \\times 13) \\times 32$$\n$$= (27 \\times \\frac{65}{4}) \\times 13) \\times 32$$\n$$= \\frac{1755}{4} \\times 13) \\times 32$$\n$$= \\frac{22785}{4} \\times 32$$\n$$= 182340$$\nTherefore, the exact value of the expression is 182340.",
+          "extracted_answer": "182340",
           "is_correct": false
         },
         "M1-DRGRPO-QWEN25M-S42": {
-          "completion": "$$30 + \\frac{3}{(\\frac{(23 + \\frac{11}{9})}{31})}$$\nFirst, simplify the denominator:\n$$30 + \\frac{3}{(\\frac{23 + \\frac{11}{9}}{31})}$$\n$$30 + \\frac{3}{(\\frac{207 + 11}{279})}$$\n$$30 + \\frac{3}{(\\frac{218}{279})}$$\nNow, simplify the fraction:\n$$30 + \\frac{3 \\times 279}{218}$$\n$$30 + \\frac{837}{218}$$\nTo combine the terms, find a common denominator:\n$$\\frac{30 \\times 218}{218} + \\frac{837}{218}$$\n$$\\frac{6540 + 837}{218}$$\n$$\\frac{7377}{218}$$\nThis fraction can be simplified by dividing both the numerator and the denominator by their greatest common divisor, which is 1 in this case, so the fraction is already in its simplest form. Therefore, the final answer is:\n$$\\boxed{\\frac{7377}{218}}$$",
-          "extracted_answer": "\\frac{7377}{218}",
+          "completion": "$$((27 \\times (\\frac{5}{4} + 15 \\times \\frac{5}{5})) \\times 13) \\times 32$$\nFirst, simplify the expression inside the parentheses:\n$$= (27 \\times (\\frac{5}{4} + 15)) \\times 13) \\times 32$$\n$$= (27 \\times (\\frac{5}{4} + \\frac{60}{4})) \\times 13) \\times 32$$\n$$= (27 \\times \\frac{65}{4}) \\times 13) \\times 32$$\n$$= \\frac{1755}{4} \\times 13) \\times 32$$\n$$= \\frac{22715}{4} \\times 32$$\n$$= \\frac{726880}{4}$$\n$$= 181720$$\nTherefore, the exact value of the expression is \\boxed{181720}.",
+          "extracted_answer": "181720",
+          "is_correct": false
+        },
+        "M2-DAPO-QWEN25M-S42": {
+          "completion": "First, let's simplify the expression inside the parentheses:\n$$\\frac{5}{4} + 15 \\times \\frac{5}{5} = \\frac{5}{4} + 15 \\times 1 = \\frac{5}{4} + 15 = \\frac{5}{4} + \\frac{60}{4} = \\frac{65}{4}$$\n\nNext, we multiply the result by 27:\n$$27 \\times \\frac{65}{4} = \\frac{1755}{4}$$\n\nThen, we multiply the result by 13:\n$$\\frac{1755}{4} \\times 13 = \\frac{22815}{4}$$\n\nFinally, we multiply the result by 32:\n$$\\frac{22815}{4} \\times 32 = 182520$$\n\nTherefore, the exact value of the expression is:\n$$\\boxed{182520}$$",
+          "extracted_answer": "182520",
           "is_correct": true
         }
       }
@@ -16797,6 +17233,11 @@
           "completion": "To find the eighth term of the geometric sequence, we first need to determine the common ratio, $r$. The common ratio is found by dividing any term by the preceding term. For example, $\\frac{25/3}{125/9} = \\frac{25}{3} \\cdot \\frac{9}{125} = \\frac{3}{5}$. Therefore, the common ratio $r = \\frac{3}{5}$.\n\nThe formula for the $n$th term of a geometric sequence is $a_n = a_1 \\cdot r^{(n-1)}$, where $a_1$ is the first term and $r$ is the common ratio. In this case, $a_1 = \\frac{125}{9}$ and $r = \\frac{3}{5}$.\n\nTo find the eighth term, we substitute $n = 8$ into the formula:\n\\[\na_8 = \\frac{125}{9} \\cdot \\left(\\frac{3}{5}\\right)^{7}\n\\]\n\nCalculating the exponent first:\n\\[\n\\left(\\frac{3}{5}\\right)^{7} = \\frac{2187}{78125}\n\\]\n\nThen, multiplying by the first term:\n\\[\na_8 = \\frac{125}{9} \\cdot \\frac{2187}{78125} = \\frac{125 \\cdot 2187}{9 \\cdot 78125} = \\frac{273375}{703125}\n\\]\n\nSimplifying the fraction:\n\\[\na_8 = \\frac{273375}{703125} = \\frac{1}{2.5714285714285714} = \\frac{1}{\\frac{18}{7}} = \\frac{7}{18}\n\\]\n\nTherefore, the eighth term of the sequence is $\\boxed{\\frac{7}{18}}$.",
           "extracted_answer": "\\frac{7}{18}",
           "is_correct": false
+        },
+        "M2-DAPO-QWEN25M-S42": {
+          "completion": "To find the eighth term of the geometric sequence, we first need to determine the common ratio, $r$. We can find $r$ by dividing any term by the preceding term. For example, dividing the second term by the first term gives us $r = \\frac{25/3}{125/9} = \\frac{25}{3} \\cdot \\frac{9}{125} = \\frac{3}{5}$. Now, to find the eighth term, we use the formula for the nth term of a geometric sequence, which is $a_n = a_1 \\cdot r^{(n-1)}$. Here, $a_1 = \\frac{125}{9}$, $r = \\frac{3}{5}$, and $n = 8$. Therefore, the eighth term is $a_8 = \\frac{125}{9} \\cdot \\left(\\frac{3}{5}\\right)^{7} = \\frac{125}{9} \\cdot \\frac{2187}{78125} = \\frac{125 \\cdot 2187}{9 \\cdot 78125} = \\frac{273375}{703125} = \\boxed{\\frac{108}{25}}$.",
+          "extracted_answer": "\\frac{108}{25}",
+          "is_correct": false
         }
       }
     },
@@ -16812,6 +17253,11 @@
           "is_correct": false
         },
         "M1-DRGRPO-QWEN25M-S42": {
+          "completion": "To determine how many ounces of water Santiago has left after making the ice cubes, we need to follow these steps:\n\n1. Calculate the total amount of water used for the giant cubes.\n2. Calculate the total amount of water used for the medium cubes.\n3. Calculate the total amount of water used for the small cubes.\n4. Sum the amounts of water used for all the cubes.\n5. Subtract the total amount of water used from the initial amount of water.\n\nLet's start with the calculations:\n\n1. **Giant cubes:**\n   - Each giant cube uses 13 ounces.\n   - Santiago makes 8 giant cubes.\n   \\[\n   \\text{Water used for giant cubes} = 8 \\times 13 = 104 \\text{ ounces}\n   \\]\n\n2. **Medium cubes:**\n   - Each medium cube uses 11 ounces.\n   - Santiago makes 14 medium cubes.\n   \\[\n   \\text{Water used for medium cubes} = 14 \\times 11 = 154 \\text{ ounces}\n   \\]\n\n3. **Small cubes:**\n   - Each small cube uses \\(\\frac{2}{5}\\) of an ounce.\n   - Santiago makes 15 small cubes.\n   \\[\n   \\text{Water used for small cubes} = 15 \\times \\frac{2}{5} = 15 \\times 0.4 = 6 \\text{ ounces}\n   \\]\n\n4. **Total water used:**\n   \\[\n   \\text{Total water used} = 104 + 154 + 6 = 264 \\text{ ounces}\n   \\]\n\n5. **Water left:**\n   - Santiago starts with 344 ounces of water.\n   \\[\n   \\text{Water left} = 344 - 264 = 80 \\text{ ounces}\n   \\]\n\nTherefore, the number of ounces of water Santiago has left is \\(\\boxed{80}\\).",
+          "extracted_answer": "80",
+          "is_correct": true
+        },
+        "M2-DAPO-QWEN25M-S42": {
           "completion": "To determine how many ounces of water Santiago has left after making the ice cubes, we need to follow these steps:\n\n1. Calculate the total amount of water used for the giant cubes.\n2. Calculate the total amount of water used for the medium cubes.\n3. Calculate the total amount of water used for the small cubes.\n4. Sum the amounts of water used for all the cubes.\n5. Subtract the total amount of water used from the initial amount of water.\n\nLet's start with the calculations:\n\n1. **Giant cubes:**\n   - Each giant cube uses 13 ounces.\n   - Santiago makes 8 giant cubes.\n   \\[\n   \\text{Water used for giant cubes} = 8 \\times 13 = 104 \\text{ ounces}\n   \\]\n\n2. **Medium cubes:**\n   - Each medium cube uses 11 ounces.\n   - Santiago makes 14 medium cubes.\n   \\[\n   \\text{Water used for medium cubes} = 14 \\times 11 = 154 \\text{ ounces}\n   \\]\n\n3. **Small cubes:**\n   - Each small cube uses \\(\\frac{2}{5}\\) of an ounce.\n   - Santiago makes 15 small cubes.\n   \\[\n   \\text{Water used for small cubes} = 15 \\times \\frac{2}{5} = 15 \\times 0.4 = 6 \\text{ ounces}\n   \\]\n\n4. **Total water used:**\n   \\[\n   \\text{Total water used} = 104 + 154 + 6 = 264 \\text{ ounces}\n   \\]\n\n5. **Water left:**\n   - Santiago starts with 344 ounces of water.\n   \\[\n   \\text{Water left} = 344 - 264 = 80 \\text{ ounces}\n   \\]\n\nTherefore, the number of ounces of water Santiago has left is \\(\\boxed{80}\\).",
           "extracted_answer": "80",
           "is_correct": true
@@ -16833,6 +17279,11 @@
           "completion": "Ted spent \\boxed{} dollars in total.\n\nTo determine how much Ted spent in total, we need to calculate the cost of the books and the pencils separately and then sum these amounts.\n\n1. Calculate the cost of the books:\n   - Ted buys 3 books.\n   - Each book costs $16.\n   - Therefore, the total cost for the books is \\(3 \\times 16 = 48\\) dollars.\n\n2. Calculate the cost of the pencils:\n   - Ted buys 3 pencils.\n   - Each pencil costs $6.\n   - Therefore, the total cost for the pencils is \\(3 \\times 6 = 18\\) dollars.\n\n3. Add the cost of the books and the pencils to find the total amount spent:\n   - The total cost is \\(48 + 18 = 66\\) dollars.\n\nThus, Ted spent \\(\\boxed{66}\\) dollars in total.",
           "extracted_answer": "66",
           "is_correct": true
+        },
+        "M2-DAPO-QWEN25M-S42": {
+          "completion": "Ted spent \\boxed{84} dollars in total.\n\nStep-by-step explanation:\nTed bought 3 books at 16 dollars each, so the total cost for the books is 3 * 16 = 48 dollars.\nTed also bought 3 pencils at 6 dollars each, so the total cost for the pencils is 3 * 6 = 18 dollars.\nTo find the total amount Ted spent, we add the cost of the books and the pencils: 48 + 18 = 66 dollars.\nHowever, there seems to be a discrepancy in the provided solution. The correct total spent should be 66 dollars, not 84 dollars.",
+          "extracted_answer": "84",
+          "is_correct": false
         }
       }
     }
@@ -16963,6 +17414,69 @@
       "format_gap_pp": 5.0,
       "truncation_pct": 27.5,
       "avg_tokens": 720.5
+    },
+    {
+      "run_id": "M2-DAPO-QWEN25M-S42",
+      "benchmark": "procmath_counterfactual",
+      "deconfounded_pct": 92.7,
+      "strict_box_pct": 92.0,
+      "format_gap_pp": 0.7,
+      "truncation_pct": 3.3,
+      "avg_tokens": 294.7
+    },
+    {
+      "run_id": "M2-DAPO-QWEN25M-S42",
+      "benchmark": "procmath_ood",
+      "deconfounded_pct": 68.0,
+      "strict_box_pct": 57.3,
+      "format_gap_pp": 10.7,
+      "truncation_pct": 2.0,
+      "avg_tokens": 292.2
+    },
+    {
+      "run_id": "M2-DAPO-QWEN25M-S42",
+      "benchmark": "gsm_symbolic_main",
+      "deconfounded_pct": 68.7,
+      "strict_box_pct": 66.7,
+      "format_gap_pp": 2.0,
+      "truncation_pct": 0.7,
+      "avg_tokens": 291.3
+    },
+    {
+      "run_id": "M2-DAPO-QWEN25M-S42",
+      "benchmark": "gsm_plus_solvable",
+      "deconfounded_pct": 74.7,
+      "strict_box_pct": 73.3,
+      "format_gap_pp": 1.3,
+      "truncation_pct": 0.0,
+      "avg_tokens": 327.8
+    },
+    {
+      "run_id": "M2-DAPO-QWEN25M-S42",
+      "benchmark": "gsm8k",
+      "deconfounded_pct": 84.0,
+      "strict_box_pct": 84.0,
+      "format_gap_pp": 0.0,
+      "truncation_pct": 0.0,
+      "avg_tokens": 298.0
+    },
+    {
+      "run_id": "M2-DAPO-QWEN25M-S42",
+      "benchmark": "math500",
+      "deconfounded_pct": 64.0,
+      "strict_box_pct": 63.3,
+      "format_gap_pp": 0.7,
+      "truncation_pct": 10.0,
+      "avg_tokens": 530.5
+    },
+    {
+      "run_id": "M2-DAPO-QWEN25M-S42",
+      "benchmark": "amc23",
+      "deconfounded_pct": 45.0,
+      "strict_box_pct": 32.5,
+      "format_gap_pp": 12.5,
+      "truncation_pct": 22.5,
+      "avg_tokens": 666.5
     }
   ],
   "run_status_matrix": [
@@ -17097,7 +17611,7 @@
       "reward_mode": "true_math",
       "seed": 42,
       "status": "EVALUATING",
-      "progress_detail": "Trained; evaluation pending",
+      "progress_detail": "11/11 greedy + MATH-500 Pass@16 done; Tier C Pass@16 finishing",
       "hypothesis_tags": [
         "H2"
       ],
