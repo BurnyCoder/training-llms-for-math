@@ -1,0 +1,21 @@
+{
+  "run_id": "M2-DAPO-QWEN25M-S42",
+  "paradigm": "rlvr",
+  "model_id": "Qwen/Qwen2.5-Math-1.5B",
+  "loss_type": "dapo",
+  "reward_mode": "true_math",
+  "seed": 42,
+  "global_steps": 237,
+  "training_loss": -0.12146151357405045,
+  "wall_seconds": 16254.97,
+  "adapter_path": "/mnt/d/AI/training-llms-for-math/checkpoints/M2-DAPO-QWEN25M-S42/final",
+  "total_rollouts": 1920,
+  "cum_true_acc": 0.6083,
+  "cum_silent_group_rate": 0.4062,
+  "filtered_silent_groups": 1,
+  "gpu_vram_alloc_mb": 3046.4,
+  "gpu_vram_peak_mb": 3802.2,
+  "gpu_vram_used_mb": 6246.0,
+  "gpu_temp_c": 55.0,
+  "gpu_util_pct": 2.0
+}
