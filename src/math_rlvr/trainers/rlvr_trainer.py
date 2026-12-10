@@ -175,7 +175,22 @@ def run_rlvr_training(
     )
 
     # Subclass GRPOTrainer solely to support DAPO dynamic silent-group resampling (filter_groups).
+    # Mirrors verl-project/verl-recipe/dapo/dapo_ray_trainer.py by drawing fresh replacement
+    # prompts from `train_ds` whenever a batch collapses to zero advantage variance.
+    dapo_cursor = {"idx": len(train_ds) // 2}
+
     class DAPOFilterGRPOTrainer(GRPOTrainer):
+        def _build_fresh_inputs(self, batch_len: int) -> list[dict[str, Any]]:
+            g = max(1, cfg.num_generations)
+            n_prompts = max(1, batch_len // g)
+            fresh: list[dict[str, Any]] = []
+            for _ in range(n_prompts):
+                row = dict(train_ds[dapo_cursor["idx"] % len(train_ds)])
+                dapo_cursor["idx"] += 1
+                for _ in range(g):
+                    fresh.append(dict(row))
+            return fresh[:batch_len]
+
         def _generate_and_score_completions(self, inputs):
             out = super()._generate_and_score_completions(inputs)
             if not cfg.filter_groups:
@@ -191,7 +206,8 @@ def run_rlvr_training(
             ):
                 tracker.filtered_silent_groups += 1
                 attempts += 1
-                out = super()._generate_and_score_completions(inputs)
+                fresh_inputs = self._build_fresh_inputs(len(inputs))
+                out = super()._generate_and_score_completions(fresh_inputs)
                 adv = out.get("advantages")
             return out
 

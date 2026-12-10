@@ -29,6 +29,26 @@ from math_rlvr.trainers.common import checkpoint_dir_for_run, load_model_and_tok
 from math_rlvr.trainers.tir_trainer import generate_tir_trajectory
 from math_rlvr.verifiers.math_grader import GradeResult, grade_math_completion
 
+# Fixed evaluation slice seed invariant across training seeds (42, 1337, 2026) so every
+# model is scored on the exact same paired problems for valid McNemar & bootstrap tests.
+EVAL_BENCHMARK_SEED = 42
+
+
+def get_eos_token_ids(model: Any, tokenizer: Any) -> list[int]:
+    """Collect all EOS token IDs from generation_config and tokenizer (handles Llama-3 & Qwen3 multi-EOS)."""
+    ids: list[int] = []
+    gen_cfg = getattr(model, "generation_config", None)
+    raw_gen = getattr(gen_cfg, "eos_token_id", None) if gen_cfg is not None else None
+    for candidate in (raw_gen, getattr(tokenizer, "eos_token_id", None)):
+        if isinstance(candidate, int):
+            if candidate not in ids:
+                ids.append(candidate)
+        elif isinstance(candidate, (list, tuple, set)):
+            for item in candidate:
+                if isinstance(item, int) and item not in ids:
+                    ids.append(item)
+    return ids
+
 
 def compute_pass_at_k(n: int, c: int, k: int) -> float:
     """Exact unbiased Pass@k estimator from Chen et al. (2021, arXiv:2107.03374).
@@ -127,12 +147,13 @@ def _generate_batch(
     ).to(model.device)
     prompt_width = enc["input_ids"].shape[1]
     do_sample = temperature > 0.0
+    eos_list = get_eos_token_ids(model, tokenizer)
     gen_kwargs: dict[str, Any] = {
         "max_new_tokens": max_new_tokens,
         "do_sample": do_sample,
         "num_return_sequences": num_return_sequences,
         "pad_token_id": tokenizer.pad_token_id,
-        "eos_token_id": tokenizer.eos_token_id,
+        "eos_token_id": eos_list if len(eos_list) > 1 else (eos_list[0] if eos_list else tokenizer.eos_token_id),
     }
     if do_sample:
         gen_kwargs["temperature"] = temperature
@@ -142,15 +163,15 @@ def _generate_batch(
         out = model.generate(**enc, **gen_kwargs)
 
     results: list[tuple[str, int, bool]] = []
-    eos_id = tokenizer.eos_token_id
+    eos_set = set(eos_list)
     pad_id = tokenizer.pad_token_id
     for row in out:
         comp_ids = row[prompt_width:].tolist()
-        # Count generated tokens up to first EOS/PAD to measure true completion length.
+        # Count generated tokens up to first EOS/PAD (including <|eot_id|>/<|im_end|>) for accurate length.
         eff_len = 0
         ended_eos = False
         for tid in comp_ids:
-            if tid == eos_id:
+            if tid in eos_set:
                 ended_eos = True
                 break
             if tid == pad_id:
@@ -405,7 +426,14 @@ def _evaluate_benchmark_pass_at_k(
     maj8_hits = 0
     avg_hits = 0.0
     n_scorable = 0
+    # Aggregate strictly over target_ids from the requested deterministic slice so leftover rows never skew n.
+    target_ids = {ex.id for ex in examples}
+    seen_ids: set[str] = set()
     for row in all_rows:
+        rid = str(row["id"])
+        if rid not in target_ids or rid in seen_ids:
+            continue
+        seen_ids.add(rid)
         n_s = int(row["n_samples"])
         c_ok = int(row["n_correct"])
         if n_s <= 0:
@@ -460,7 +488,7 @@ def evaluate_run(
 
     bench_results: dict[str, Any] = {}
     for bench_name in selected:
-        examples = load_eval_benchmark(bench_name, max_samples=max_samples_per_bench, seed=cfg.seed)
+        examples = load_eval_benchmark(bench_name, max_samples=max_samples_per_bench, seed=EVAL_BENCHMARK_SEED)
         run_logger.info(f"[{cfg.run_id}] Greedy Pass@1 on {bench_name} (N={len(examples)})...")
         metrics = _evaluate_benchmark_greedy(
             model=model,
@@ -487,7 +515,7 @@ def evaluate_run(
         if bench_name not in selected:
             continue
         cap = pass_at_k_max_problems if bench_name not in {"amc23", "aime24", "aime25"} else None
-        examples = load_eval_benchmark(bench_name, max_samples=cap or max_samples_per_bench, seed=cfg.seed)
+        examples = load_eval_benchmark(bench_name, max_samples=cap or max_samples_per_bench, seed=EVAL_BENCHMARK_SEED)
         run_logger.info(
             f"[{cfg.run_id}] Sampled Pass@{pass_at_k_samples} / Maj@8 on {bench_name} (N={len(examples)})..."
         )

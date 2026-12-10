@@ -277,10 +277,12 @@ runs:
     lora_r: 16
     lora_alpha: 32
     learning_rate: 2.0e-5
+    max_steps: 120
+    max_total_rollouts: 1920
     seed: 42
     eval_tiers: ["A", "B", "C"]
     hypothesis_tags: ["H3"]
-    diff_from_reference: "Matched-compute Rejection-Sampling SFT (RFT) using identical base rollout budget as M1"
+    diff_from_reference: "Matched-compute Rejection-Sampling SFT (RFT) using identical 1,920 base rollout budget as M1"
 
   # ==================== STAGE F: CAUSAL ABLATIONS ====================
   - run_number: 16
@@ -295,10 +297,13 @@ runs:
     scale_rewards: none
     beta: 0.0
     num_iterations: 1
+    # Exact 1:1 rollout parity with C1 (num_iterations=2, max_steps=240): (120 / 1) * 16 = 1,920 rollouts.
+    max_steps: 120
+    max_total_rollouts: 1920
     seed: 42
     eval_tiers: ["A", "B"]
     hypothesis_tags: ["H1"]
-    diff_from_reference: "Diff vs C1: num_iterations=1 (on-policy, ratio=1, zero clipping) testing Shao et al. clipping bias"
+    diff_from_reference: "Diff vs C1: num_iterations=1 (on-policy, ratio=1, zero clipping, matched 1,920 rollouts) testing Shao et al. clipping bias"
 
   - run_number: 17
     run_id: A2-TEMPLATE-R1-QWEN25M
