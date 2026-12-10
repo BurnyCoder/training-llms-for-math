@@ -125,6 +125,68 @@ $$30 + \frac{3}{(\frac{(23 + \frac{11}{9})}{31})}$$
 
 ---
 
+## Format-Extraction Bias Audit (Red-Team Audit #3 — Auto-Generated)
+
+**Why this matters (plain language):** If you only check answers wrapped inside `\boxed{...}`, an untrained model that writes *"Therefore, Nadia packed a total of 171 glass vials."* gets scored **0%**, making RLVR look like it invented `+33.3%` new math ability when it mostly taught `\boxed{}` formatting! After our independent [Red-Team Audit #3](reports/reviews/review-03-m1-results.md) upgraded the evaluation-only lenient extractor (keeping `require_box=True` strictly unchanged during RLVR training), base `GSM8K` calibrated to **`76.7%`** (matching Qwen's published `76.8%` technical report), and we now report **both** format-deconfounded and strict `\boxed{}` accuracy side by side:
+
+<!-- AUTO_FORMAT_AUDIT_START -->
+| Run ID | Benchmark | Deconfounded Pass@1 | Strict `\boxed{}` Pass@1 | Format Gap | Truncation | Avg Tokens |
+| :--- | :--- | :-: | :-: | :-: | :-: | :-: |
+| `EVAL-BASE-QWEN25M` | `procmath_counterfactual` | 92.7% | 54.7% | +38.0 pp | 0.7% | 182 |
+| `EVAL-BASE-QWEN25M` | `procmath_ood` | 65.3% | 44.0% | +21.3 pp | 3.3% | 255 |
+| `EVAL-BASE-QWEN25M` | `gsm_symbolic_main` | 62.7% | 45.3% | +17.3 pp | 2.0% | 224 |
+| `EVAL-BASE-QWEN25M` | `gsm_plus_solvable` | 65.3% | 53.3% | +12.0 pp | 0.0% | 282 |
+| `EVAL-BASE-QWEN25M` | `gsm8k` | 76.7% | 67.3% | +9.3 pp | 1.3% | 251 |
+| `EVAL-BASE-QWEN25M` | `math500` | 60.7% | 54.7% | +6.0 pp | 8.0% | 445 |
+| `EVAL-BASE-QWEN25M` | `amc23` | 27.5% | 20.0% | +7.5 pp | 10.0% | 518 |
+| `M1-DRGRPO-QWEN25M-S42` | `procmath_counterfactual` | 88.0% | 88.0% | +0.0 pp | 1.3% | 308 |
+| `M1-DRGRPO-QWEN25M-S42` | `procmath_ood` | 67.3% | 56.0% | +11.3 pp | 2.7% | 292 |
+| `M1-DRGRPO-QWEN25M-S42` | `gsm_symbolic_main` | 74.0% | 72.7% | +1.3 pp | 0.0% | 332 |
+| `M1-DRGRPO-QWEN25M-S42` | `gsm_plus_solvable` | 70.7% | 70.7% | +0.0 pp | 2.0% | 368 |
+| `M1-DRGRPO-QWEN25M-S42` | `gsm8k` | 81.3% | 81.3% | +0.0 pp | 1.3% | 319 |
+| `M1-DRGRPO-QWEN25M-S42` | `math500` | 63.3% | 63.3% | +0.0 pp | 14.0% | 580 |
+| `M1-DRGRPO-QWEN25M-S42` | `amc23` | 42.5% | 37.5% | +5.0 pp | 27.5% | 720 |
+<!-- AUTO_FORMAT_AUDIT_END -->
+
+### Plain-Language Summary: Where `M1 (Dr. GRPO)` Got Better vs. Worse Than Untrained Base
+- **Where `M1` got genuinely better:** Contamination-free `GSM-Symbolic (main)` (`+11.33 pp`, $p=0.0076$), `AMC23` competition math (`+15.0 pp` greedy, `+10.0 pp` `Pass@16`), `GSM-Symbolic (p2)` (`+6.7 pp`), `GSM-Plus` (`+5.3 pp`), `GSM8K` (`+4.7 pp`), `MATH-500` (`+2.7 pp`), `ProcMath-OOD` (`+2.0 pp` greedy / `+6.6 pp` `Avg@16`), and doubled `AIME24/25` `Avg@16`.
+- **Where `M1` got worse or revealed a trade-off:** Once formatting bias is removed, `procmath_counterfactual` shifted **`-4.67 pp`** (`92.7% → 88.0%`); zero-KL `Dr. GRPO` (`beta=0`) narrowed `MATH-500 Pass@16` by **`-6.2 pp`** (`93.8% → 87.5%`, replicating Yue et al.); `AIME24/25` truncation jumped to `43–47%` (with the model hallucinating ` ```output ` Python blocks without a real sandbox); held-out `polynomial_multiplication` dropped `-13.6 pp`; and **H1 stays strictly hedged** until Stage D spurious controls (`C1 random0.5`, `C2 box_only_format`) run.
+
+---
+
+## Live Run Status & How Current / Planned Runs Differ From Completed Runs (Auto-Generated)
+
+Full 38-run specifications and GPU budgets live in [reports/planned-runs.md](reports/planned-runs.md) and [configs/runs.yaml](configs/runs.yaml):
+
+<!-- AUTO_RUN_STATUS_START -->
+| # | Run ID | Stage | Status | Model | Exact Difference vs. Reference (`Run 01` / `M1`) | Hyp. |
+| :-: | :--- | :-: | :-: | :--- | :--- | :-: |
+| 00 | `SMOKE-00` | A | **DONE** | `Qwen/Qwen2.5-Math-1.5B` | 2-step Dr. GRPO + DAPO GPU smoke check & checkpoint resume verification | — |
+| 01 | `EVAL-BASE-QWEN25M` | A | **DONE** | `Qwen/Qwen2.5-Math-1.5B` | Zero-shot untrained Qwen2.5-Math-1.5B baseline (Pass@1, Maj@8, Pass@16) | H1, H3 |
+| 02 | `EVAL-BASE-QWEN3-NOTHINK` | A | **PLANNED** | `Qwen/Qwen3-1.7B` | Untrained Qwen3-1.7B with enable_thinking=False (token-matched 1024) | H4 |
+| 03 | `EVAL-BASE-QWEN3-THINK` | A | **PLANNED** | `Qwen/Qwen3-1.7B` | Untrained Qwen3-1.7B with enable_thinking=True (2048 token budget) | H4 |
+| 04 | `EVAL-BASE-LLAMA32` | A | **PLANNED** | `unsloth/Llama-3.2-1B-Instruct` | Untrained non-Qwen cross-family Llama-3.2-1B-Instruct baseline | H4 |
+| 05 | `EVAL-BASE-QWEN25M-TIR` | A | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Zero-shot Tool-Integrated control (Python/SymPy sandbox, no RL) | H5 |
+| 06 | `M1-DRGRPO-QWEN25M-S42` | B | **DONE** | `Qwen/Qwen2.5-Math-1.5B` | Reference Main Method: Dr. GRPO (loss_type=dr_grpo, scale_rewards=none, beta=0) | H1, H2, H3 |
+| 07 | `M2-DAPO-QWEN25M-S42` | C | **RUNNING** (Step 91/240 (736/1920 rollouts)) | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: DAPO (token-mean, Clip-Higher 0.28, overlong mask+shaping, filter_groups, matched rollouts) | H2 |
+| 08 | `M3-DRGRPO-QWEN3-S42` | C | **PLANNED** | `Qwen/Qwen3-1.7B` | Diff vs M1: Qwen3-1.7B backbone (enable_thinking=False, 1024 budget) | H4 |
+| 09 | `M4-DRGRPO-LLAMA32-S42` | C | **PLANNED** | `unsloth/Llama-3.2-1B-Instruct` | Diff vs M1: Non-Qwen cross-family Llama-3.2-1B-Instruct backbone | H4 |
+| 10 | `C1-RAND05-QWEN25M-S42` | D | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: Spurious random0.5 Bernoulli(0.5) reward (clipping active, num_iterations=2) | H1 |
+| 11 | `C2-FORMAT-QWEN25M-S42` | D | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: Spurious box_only_format reward (ignores math correctness) | H1 |
+| 14 | `B1-GRPO-QWEN25M-S42` | E | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: Vanilla DeepSeekMath GRPO (loss_type=grpo, scale_rewards=group, beta=0.04) | H2 |
+| 15 | `B2-RFT-QWEN25M-S42` | E | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Matched-compute Rejection-Sampling SFT (RFT) using identical 1,920 base rollout budget as M1 | H3 |
+| 16 | `A1-CLIPOFF-RAND05-QWEN25M` | F | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs C1: num_iterations=1 (on-policy, ratio=1, zero clipping, matched 1,920 rollouts) testing Shao et al. clipping bias | H1 |
+| 18 | `A3-KL004-DRGRPO-QWEN25M` | F | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: Adds KL penalty beta=0.04 to isolate Pass@1 vs Pass@16 entropy narrowing | H2, H3 |
+| 21 | `S1-BEST-QWEN25M-S1337` | G | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: Independent random seed 1337 | H1, H2, H3 |
+| 27 | `T2-SFT-QWEN25M-S42` | H | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Track 2 Distillation: High-rank LoRA SFT (r=64) on <=2048-tok verified OpenR1-Math-220k | H3 |
+| 28 | `T2-SFT-DRGRPO-QWEN25M-S42` | H | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Track 2 Two-Stage: Merges Run 27 SFT adapter then runs M1 Dr. GRPO on top | H3 |
+| 31 | `T3-TIR-DRGRPO-QWEN25M-S42` | H | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Track 3 TIR: Multi-turn Python/SymPy sandbox rollout_func (stop=```output, env_mask=0 on stdout) | H5 |
+| 33 | `T4-SCRATCH-PRETRAIN-ROPE` | H | **PLANNED** | `scratch-math-35m` | Track 4 Pretrain: Random-init 35M LlamaForCausalLM (RoPE, single-digit tok, 0% contamination) | H6 |
+| 35 | `T4-SCRATCH-DRGRPO-TRUE` | H | **PLANNED** | `scratch-math-35m` | Track 4 Main: True-reward Dr. GRPO on zero-contamination 35M scratch Transformer | H6 |
+<!-- AUTO_RUN_STATUS_END -->
+
+---
+
 ## Planned Runs Overview (38 Sequential Runs)
 
 Full per-run specifications, exact hyperparameter diffs, and estimated GPU budgets are documented in [reports/planned-runs.md](reports/planned-runs.md):
@@ -142,8 +204,8 @@ Full per-run specifications, exact hyperparameter diffs, and estimated GPU budge
 
 ## Data Flow: What Happens When You Run the Project
 
-1. **Decontamination & Procedural Generation:** `math-rlvr prepare-data` downloads HF pools to `D:\AI\shared\huggingface`, generates seed-disjoint `ProcMath-Train`, `ProcMath-ID`, `ProcMath-OOD`, and `ProcMath-Counterfactual` sets, runs word-level 8-gram + 13-gram deduplication against every eval split, and emits `results/audits/leakage_report.json`.
-2. **Training & Live Telemetry:** `math-rlvr train --run-id <RUN_ID>` launches WSL2 Blackwell GPU training via `trl.GRPOTrainer` / `SFTTrainer`, writes step-level metrics and full verbatim prompts/generations to `logs/runs/<run_id>/`, saves resumable LoRA checkpoints every 25 steps to `D:\AI\training-llms-for-math\checkpoints`, and feeds the real-time dashboard (`math-rlvr dashboard` at `http://127.0.0.1:8765`).
+1. **Decontamination & Procedural Generation:** `math-rlvr prepare-data` downloads HF pools to `D:\AI\shared\huggingface`, generates seed-disjoint `ProcMath-Train`, `ProcMath-ID`, `ProcMath-OOD`, and `ProcMath-Counterfactual` sets, runs word-level 8-gram + 13-gram deduplication against every eval split, and emits `results/audits/leakage_<pool>.json`.
+2. **Training & Live Telemetry:** `math-rlvr train --run-id <RUN_ID>` launches WSL2 Blackwell GPU training via `trl.GRPOTrainer` / `SFTTrainer`, writes step-level metrics and full verbatim prompts/generations to `logs/runs/<run_id>/`, saves resumable LoRA checkpoints every 40 steps to `D:\AI\training-llms-for-math\checkpoints`, and feeds the real-time dashboard (`math-rlvr dashboard` at `http://127.0.0.1:8765`).
 3. **Verifiable Evaluation:** `math-rlvr evaluate --run-id <RUN_ID>` runs batched greedy (`Pass@1`) and sampled (`Pass@1`, `Maj@8`, `Pass@16` at `T=0.6, top_p=0.95`) evaluation across Tiers A–C using `math-verify` + SymPy, writing immutable JSONL logs to `results/evals/<run_id>/`.
 4. **Reproducible Reporting:** `math-rlvr build-reports` reads `results/`, computes paired bootstrap 95% CIs, exact McNemar tests, and Holm-Bonferroni corrections, regenerates all plots (including X/Twitter & NeurIPS poster diagrams), updates `README.md` & `reports/experiments/experiments.md`, compiles `reports/paper.pdf`, and builds the static interactive explorer in `site/`.
 
@@ -198,13 +260,13 @@ uv run math-rlvr build-reports
 
 - [x] Literature review, SoTA codebase audit, preregistration, and planned 38-run matrix
 - [x] Red-Team Review #1 (pre-results methodology audit)
-- [ ] Core modular package (`src/math_rlvr/`) + full unit & GPU integration TDD suite
-- [ ] Red-Team Audit #2 (code, math, leakage, and anti-reward-hacking review)
-- [ ] Stage A (`Runs 00–05`): Smoke check + all untrained baselines & zero-shot TIR control
-- [ ] Stage B (`Run 06` — 12h Milestone): `M1-DRGRPO-QWEN25M-S42` + HF/GitHub push + Red-Team Audit #3
-- [ ] Stages C–G (`Runs 07–26`): Additional main models, spurious controls, trained baselines, ablations, 3-seed & HP sweeps
-- [ ] Stage H (`Runs 27–37`): Track 2 (SFT + RLVR), Track 3 (TIR Python/SymPy RLVR), Track 4 (Scratch 35M zero-contamination control)
-- [ ] Final `reports/paper.pdf`, X/Twitter & NeurIPS poster diagrams, live GitHub Pages explorer, and Final Independent Scientific Audit
+- [x] Core modular package (`src/math_rlvr/`) + full unit & GPU integration TDD suite (`28/28` passing)
+- [x] Red-Team Audit #2 (code, math, leakage, and anti-reward-hacking review + `SMOKE-00` verified)
+- [x] Stage B (`Run 06` — 12h Milestone): `M1-DRGRPO-QWEN25M-S42` + `Run 01` baseline + HF Collection upload + Red-Team Audit #3 (format-extraction bias caught & resolved)
+- [ ] Stage A remaining (`Runs 02–05`) & Stage C (`Runs 07–09` — **`Run 07: M2-DAPO-QWEN25M-S42` training now!**) + Red-Team Audit #4
+- [ ] Stages D–G (`Runs 10–26`): Spurious controls (`C1–C4`), trained baselines (`B1–B2`), ablations (`A1–A5`), 3-seed & HP sweeps + Red-Team Audits #5–6
+- [ ] Stage H (`Runs 27–37`): Track 2 (`SFT → Dr. GRPO`), Track 1B (`Qwen3-Think`), Track 3 (`TIR-Dr. GRPO` Python/SymPy sandbox), Track 4 (`Scratch-Math-35M`) + Red-Team Audits #7–8
+- [ ] Final `reports/paper.pdf`, X/Twitter & NeurIPS poster diagrams, live GitHub Pages explorer, and Final Independent Scientific Audit #8
 
 ---
 
