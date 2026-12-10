@@ -34,7 +34,7 @@ Every row in the table below represents one controlled scientific test of how to
 <!-- AUTO_RESULTS_TABLE_START -->
 | Run ID | Stage | Backbone | Method / Reward | Seed | ProcMath-OOD Pass@1 | GSM-Sym Pass@1 | GSM8K Pass@1 | MATH-500 Pass@1 | MATH-500 Pass@16 | Avg Tokens |
 | :--- | :-: | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| *Awaiting Runs 01–37* | A | — | — | — | — | — | — | — | — | — |
+| `EVAL-BASE-QWEN25M` | A | `Qwen/Qwen2.5-Math-1.5B` | `none` / `none` | 42 | 65.3% [57.3, 72.7] | 46.0% [38.0, 54.0] | 68.7% [61.3, 76.0] | 57.3% [49.3, 65.3] | 93.8% | 369 |
 <!-- AUTO_RESULTS_TABLE_END -->
 
 ---

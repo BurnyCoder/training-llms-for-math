@@ -83,7 +83,7 @@ flowchart LR
 <!-- AUTO_RESULTS_TABLE_START -->
 | Run ID | Stage | Backbone | Method / Reward | Seed | ProcMath-OOD Pass@1 | GSM-Sym Pass@1 | GSM8K Pass@1 | MATH-500 Pass@1 | MATH-500 Pass@16 | Avg Tokens |
 | :--- | :-: | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| *Awaiting Runs 01–37* | A | — | — | — | — | — | — | — | — | — |
+| `EVAL-BASE-QWEN25M` | A | `Qwen/Qwen2.5-Math-1.5B` | `none` / `none` | 42 | 65.3% [57.3, 72.7] | 46.0% [38.0, 54.0] | 68.7% [61.3, 76.0] | 57.3% [49.3, 65.3] | 93.8% | 369 |
 <!-- AUTO_RESULTS_TABLE_END -->
 
 ---
@@ -91,7 +91,28 @@ flowchart LR
 ## Concrete Model Outputs vs. Ground Truth (Side-by-Side)
 
 <!-- AUTO_EXAMPLES_START -->
-*Populated automatically from raw `results/evals/*.jsonl` logs once Runs 01–06 complete, displaying exact prompts, ground-truth answers, and side-by-side completions for Base, Main Method (`Dr. GRPO` / `DAPO`), Spurious Controls (`random0.5` / `box_only_format`), Baselines (`GRPO` / `RFT`), and Tool-Integrated RLVR (`TIR`).*
+### Example: `procmath_ood` (`randcalc_ood_93000_0`)
+**Problem:** Compute the exact value of the following expression and write your final answer as an integer or simplified fraction inside \boxed{}:
+$$34 \times \frac{6}{4} + 5 - (\frac{4}{4} - 37)$$
+
+**Ground Truth:** `92`
+
+- **`EVAL-BASE-QWEN25M`** (CORRECT, extracted `92`): First, let's simplify the expression step by step:  1. Simplify the fractions: $$34 \times \frac{6}{4} + 5 - (\frac{4}{4} - 37)$$ $$= 34 \times \frac{3}{2} + 5 - (1 - 37)$$  2. Perform the multiplication: $$= 51 + 5 - (1 - 37)$$  3. Simplify the expression inside the parentheses: $$= 51 + 5 - (-36)$$  4. Perform the ad...
+
+### Example: `math500` (`test/algebra/1031.json`)
+**Problem:** What is the smallest real number $x$ in the domain of the function $$g(x) = \sqrt{(x-3)^2-(x-8)^2}~?$$
+
+**Ground Truth:** `\frac{11}{2}`
+
+- **`EVAL-BASE-QWEN25M`** (CORRECT, extracted `5.5`): To find the smallest real number $x$ in the domain of the function $g(x) = \sqrt{(x-3)^2-(x-8)^2}$, we need to ensure that the expression under the square root is non-negative, as the square root of a negative number is not real. Let's simplify the expression under the square root:  \[ (x-3)^2-(x-8)^2 = (x^2 - 6x + 9) ...
+
+### Example: `gsm_symbolic_main` (`gsm_symbolic_main_0_26`)
+**Problem:** Liam saw a 440-foot whale with 8 66-inch remoras attached to it. What percentage of the whale's body length is the combined length of the remoras?
+
+**Ground Truth:** `10`
+
+- **`EVAL-BASE-QWEN25M`** (WRONG, extracted `10% of the whale's body length`): To find the percentage of the whale's body length that the remoras occupy, we first need to convert the length of the remoras from inches to feet. Since there are 12 inches in a foot, the length of one remora is 66 inches / 12 inches/foot = 5.5 feet. With 8 remoras, the total length of the remoras is 8 * 5.5 feet = 44 ...
+
 <!-- AUTO_EXAMPLES_END -->
 
 ---
