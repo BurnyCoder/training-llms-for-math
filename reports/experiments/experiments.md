@@ -3,7 +3,7 @@
 **Author:** Libor "Burny" Burian (Hypercurious Lab, `burian.lib@gmail.com`)  
 **Last Updated:** 2026-12-10  
 
-> *Status:* Active experimental execution (`Run 00` smoke verified, `Run 01` untrained baseline + `Run 06: M1-DRGRPO-QWEN25M-S42` fully trained & evaluated across all 11 benchmarks + 5 `Pass@16` curves; Red-Team Audit #3 complete). This table is updated automatically from `results/` after each completed run via `math-rlvr build-reports` (zero hand-typed numbers).
+> *Status:* `4 / 38` runs completed, audited & published (`Run 00` smoke verified, `Run 01` untrained baseline, `Run 06: M1-DRGRPO-QWEN25M-S42`, and `Run 07: M2-DAPO-QWEN25M-S42` fully evaluated across all 11 benchmarks + 5 `Pass@16` curves; Red-Team Audits #3 & #4 complete; remaining 34 runs paused cleanly for next session). This table is updated automatically from `results/` after each completed run via `math-rlvr build-reports` (zero hand-typed numbers).
 
 ---
 
@@ -43,4 +43,7 @@ Every row in the table below represents one controlled scientific test of how to
 
 ## Per-Experiment Subfolders
 
-As each run finishes, its full configuration, training dynamics, qualitative model outputs vs. ground truth, error taxonomy, and learnings are written to `reports/experiments/<run_id>/experiment.md` and `reports/experiments/<run_id>/learnings.md`.
+As each run finishes, its full configuration, training dynamics, qualitative model outputs vs. ground truth, error taxonomy, and learnings are written to `reports/experiments/<run_id>/experiment.md` and `reports/experiments/<run_id>/learnings.md`:
+
+- [`M1-DRGRPO-QWEN25M-S42`](M1-DRGRPO-QWEN25M-S42/experiment.md) ([learnings](M1-DRGRPO-QWEN25M-S42/learnings.md)) — `Run 06`, Dr. GRPO (`seed=42`, `1,920` rollouts)
+- [`M2-DAPO-QWEN25M-S42`](M2-DAPO-QWEN25M-S42/experiment.md) ([learnings](M2-DAPO-QWEN25M-S42/learnings.md)) — `Run 07`, DAPO (`seed=42`, `1,920` rollouts)

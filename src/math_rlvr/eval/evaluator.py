@@ -63,28 +63,41 @@ def compute_pass_at_k(n: int, c: int, k: int) -> float:
     return 1.0 - (math.comb(n - c, k_eff) / math.comb(n, k_eff))
 
 
-def compute_majority_vote_correct(completions: list[str], gold: str, require_box: bool = False) -> bool:
-    """Compute Maj@k by grouping symbolically equivalent answers and grading the modal cluster."""
+def compute_majority_vote_correct(
+    completions: list[str],
+    gold: str,
+    require_box: bool = False,
+    hit_max_flags: list[bool] | None = None,
+) -> bool:
+    """Compute Maj@k by grouping symbolically equivalent answers and grading the modal cluster.
+
+    Local explanation: When `hit_max_flags` is supplied, truncated completions (`hit_max=True`)
+    must contain an explicit `\\boxed{...}` final answer (`require_box=True`) so cut-off
+    intermediate equations or repetition loops never cast spurious votes (Red-Team Audit #4).
+    """
     clusters: list[list[str]] = []
-    reps: list[str] = []
-    for comp in completions:
-        verdict = grade_math_completion(comp, gold, require_box=require_box)
+    reps: list[tuple[str, bool]] = []
+    flags = hit_max_flags if hit_max_flags is not None else [False] * len(completions)
+    for comp, hit_max in zip(completions, flags):
+        req_box = require_box or bool(hit_max)
+        verdict = grade_math_completion(comp, gold, require_box=req_box)
         if not verdict.extracted:
             continue
         placed = False
-        for c_idx, rep_comp in enumerate(reps):
-            rep_v = grade_math_completion(rep_comp, verdict.extracted, require_box=require_box)
+        for c_idx, (rep_comp, rep_req_box) in enumerate(reps):
+            rep_v = grade_math_completion(rep_comp, verdict.extracted, require_box=rep_req_box)
             if rep_v.is_correct is True:
                 clusters[c_idx].append(comp)
                 placed = True
                 break
         if not placed:
-            reps.append(comp)
+            reps.append((comp, req_box))
             clusters.append([comp])
     if not clusters:
         return False
     best_idx = max(range(len(clusters)), key=lambda i: len(clusters[i]))
-    return bool(grade_math_completion(reps[best_idx], gold, require_box=require_box).is_correct)
+    best_comp, best_req_box = reps[best_idx]
+    return bool(grade_math_completion(best_comp, gold, require_box=best_req_box).is_correct)
 
 
 def classify_error(verdict: GradeResult, hit_max_tokens: bool) -> str:
@@ -292,7 +305,9 @@ def _evaluate_benchmark_greedy(
             for ex, prompt, (comp_text, tok_len, hit_max), (t_calls, t_errs) in zip(
                 chunk, prompts, outputs, tir_meta
             ):
-                verdict = grade_math_completion(comp_text, ex.ground_truth, require_box=False)
+                # Audit #4 truncation guard: truncated completions (`hit_max=True`) must contain an
+                # explicit `\boxed{...}` final answer; completed prose answers retain lenient fallback.
+                verdict = grade_math_completion(comp_text, ex.ground_truth, require_box=hit_max)
                 strict_correct = bool(verdict.is_correct and verdict.has_box) if verdict.is_correct is not None else None
                 err_bucket = classify_error(verdict, hit_max)
 
@@ -372,6 +387,7 @@ def _evaluate_benchmark_pass_at_k(
                 continue
             prompt = format_prompt(ex.question, cfg.template, tokenizer=tokenizer)
             comps: list[str] = []
+            hit_max_flags: list[bool] = []
             if is_tir:
                 for _ in range(n_samples):
                     tr = generate_tir_trajectory(
@@ -384,6 +400,7 @@ def _evaluate_benchmark_pass_at_k(
                         top_p=top_p,
                     )
                     comps.append(tr.full_completion_text)
+                    hit_max_flags.append(len(tr.completion_ids) >= cfg.max_completion_length)
             else:
                 rem = n_samples
                 while rem > 0:
@@ -403,9 +420,13 @@ def _evaluate_benchmark_pass_at_k(
                         chunk_cap = max(4, chunk_cap // 2)
                         continue
                     comps.extend(t for t, _, _ in out)
+                    hit_max_flags.extend(bool(hm) for _, _, hm in out)
                     rem -= sub_n
 
-            verdicts = [grade_math_completion(c, ex.ground_truth, require_box=False) for c in comps]
+            verdicts = [
+                grade_math_completion(c, ex.ground_truth, require_box=hm)
+                for c, hm in zip(comps, hit_max_flags)
+            ]
             if all(v.is_correct is None for v in verdicts):
                 continue
             c_correct = sum(1 for v in verdicts if v.is_correct)
@@ -416,6 +437,7 @@ def _evaluate_benchmark_pass_at_k(
                 "n_samples": len(verdicts),
                 "n_correct": c_correct,
                 "extracted_answers": [v.extracted for v in verdicts],
+                "hit_max_flags": hit_max_flags,
                 "completions": comps,
             }
             all_rows.append(row)
@@ -443,7 +465,13 @@ def _evaluate_benchmark_pass_at_k(
         for k in ks:
             pass_sums[k] += compute_pass_at_k(n_s, c_ok, k)
         comps_row = row.get("completions", [])
-        if comps_row and compute_majority_vote_correct(comps_row[: min(8, len(comps_row))], str(row["ground_truth"])):
+        hm_row = row.get("hit_max_flags")
+        k_maj = min(8, len(comps_row))
+        if comps_row and compute_majority_vote_correct(
+            comps_row[:k_maj],
+            str(row["ground_truth"]),
+            hit_max_flags=hm_row[:k_maj] if isinstance(hm_row, list) else None,
+        ):
             maj8_hits += 1
 
     denom = max(1, n_scorable)

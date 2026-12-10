@@ -24,19 +24,20 @@
 
 ## Status & Highlights (Auto-Updated From `results/`)
 
-> **Current Stage:** **Stage B Complete + Stage C `Run 07 (M2-DAPO)` Trained & Finishing Final `Pass@16`** (`3 / 38` fully completed + `M2-DAPO` trained, uploaded to HF, 11/11 greedy & `MATH-500 Pass@16` complete). All tables, confidence intervals, figures, X/Twitter & NeurIPS poster diagrams, and side-by-side concrete model outputs below are auto-populated by `uv run math-rlvr build-reports`.
+> **Current Stage:** **`4 / 38` Runs Completed & Published (`Run 00`, `Run 01`, `Run 06: M1-DRGRPO`, `Run 07: M2-DAPO`)** — Remaining 34 runs cleanly paused for next session. All tables, confidence intervals, figures, X/Twitter & NeurIPS poster diagrams, and side-by-side concrete model outputs below are auto-populated by `uv run math-rlvr build-reports`.
 
 <!-- AUTO_HIGHLIGHTS_START -->
-- **Headline Positive Result (`M2 DAPO` vs. `M1 Dr. GRPO` vs. Untrained Base at Exact `1,920` Matched Rollouts):**
-  - **`M2 (DAPO)`** (`Clip-Higher 0.28`, truncated-completion masking, soft overlong shaping, `filter_groups`) improved on **`10 / 11` benchmarks with ZERO regressions** and **beat or tied `M1` on `9 / 11` greedy benchmarks while writing shorter responses on all 11**: `GSM8K` **`84.0%`** (`+7.3 pp` vs. Base, `+2.7 pp` vs. `M1`, `0.0%` truncation), `GSM-Plus` **`74.7%`** (`+9.3 pp` vs. Base, `+4.0 pp` vs. `M1`), `AMC23` **`45.0%`** (`+17.5 pp`), `MATH-500` **`64.0%`**, first greedy **`AIME25` solve (`3.3%`)**, **`AIME24` truncation halved** (`43.3% → 23.3%`), `60k` fewer training tokens (`930k` vs. `990k`), `+0.101` higher final entropy (`0.323` vs. `0.222`), and higher `MATH-500 Pass@1` (`59.4%` vs. `57.8%`) & `Pass@16` (`90.6%` vs. `87.5%`)!
-  - **`M1 (Dr. GRPO)`** still leads on contamination-free `GSM-Symbolic (main)` (**`74.0%`** vs. Base `62.7%`, `+11.33 pp`, exact McNemar $p = 0.0076$, vs. `M2`'s `68.7%`).
-- **Key Methodological & Negative Results (Red-Team Audit #3 — Openly Reported):**
-  1. **Format-Extraction Confounder (`+5` to `+38 pp`):** Strict `\boxed{}` evaluation falsely inflated `M1`'s `procmath_counterfactual` delta to `+33.3 pp` when true format-deconfounded accuracy actually **declined `-4.67 pp`** (`92.7% → 88.0%`) because `Base` wrote correct prose answers without `\boxed{}`. (Notably, **`M2-DAPO` erased that regression**, restoring `92.7%`!)
-  2. **Zero-KL `Pass@16` Ceiling Still Below Base on `MATH-500` (H3 Preview):** Both `M1` (`87.5%`, `-6.2 pp`) and `M2` (`90.6%`, `-3.1 pp`) sit below untrained Base's `93.8%` `MATH-500 Pass@16` (replicating Yue et al. — though `M2`'s Clip-Higher cut the narrowing in half!).
-  3. **AIME25 Truncation & Hallucinated Python Blocks:** Both pure-text models truncate at `46.7%` on `AIME25` and fabricate ` ```output ` blocks without an interpreter, motivating Track 3 (`TIR-Dr. GRPO`).
-  4. **H1 Still Pending Stage D Controls:** Spurious controls `C1 (random0.5)` and `C2 (box_only_format)` have not run yet; H1 remains strictly hedged until those causal comparisons finish.
+- **Headline Positive Result (`M2 DAPO` vs. `M1 Dr. GRPO` vs. Untrained Base at Exact `1,920` Matched Rollouts, Format-Deconfounded & Truncation-Guarded):**
+  - **`M2 (DAPO)`** (`loss_type=dapo`, `scale_rewards=group`, Clip-Higher `0.28`, truncated-completion masking, soft overlong shaping) improved on **`10 / 11` benchmarks with ZERO regressions** and **beat or tied `M1` on `9 / 11` greedy benchmarks while writing shorter responses on all 11**: **`GSM-Plus` `74.7%`** (`+9.33 pp` vs. Base `65.3%`, 95% CI `[+4.00, +14.67]`, exact McNemar $p = 0.0013$, **first individual benchmark surviving 11-benchmark Holm-Bonferroni correction at $p_{\text{Holm}} = 0.0144 < 0.05$**), **`GSM8K` `84.0%`** (`+7.33 pp`, $p = 0.0127$, `0.0%` truncation), `AMC23` `40.0%` (`+12.5 pp`), `MATH-500` `64.0%`, first greedy `AIME25` solve (`3.3%`, clean unboxed derivation `504`), **`AIME24` truncation nearly halved (`43.3% → 23.3%`)**, `60k` fewer training tokens (`930k` vs. `990k`), and superior `MATH-500` sampled performance (`Pass@1` `58.8%` vs. `56.8%`, `Maj@8` **`78.1%` vs. `68.8%`**, `Pass@16` `90.6%` vs. `87.5%`).
+  - **`M1 (Dr. GRPO)`** leads on contamination-free `GSM-Symbolic (main)` (**`74.0%`** vs. Base `62.7%`, `+11.33 pp`, exact McNemar $p = 0.0076$, vs. `M2`'s `68.7%`) and ties `M2` on `AMC23` (`40.0%`) and `ProcMath-OOD Pass@16` (`93.8%` vs. Base `90.6%`).
+  - **Honest `M2 vs. M1` Paired Comparison:** On pooled `1,300`-problem greedy accuracy (exploratory aggregate), `M2` (`69.00%`) and `M1` (`68.15%`) both strongly beat `Base` (`64.31%`, $p = 1.25 \times 10^{-6}$ and $p = 5.0 \times 10^{-4}$), while `M2 vs. M1` (`+0.85 pp`, $p = 0.367$) is **not statistically significant on aggregate greedy accuracy** — `M2`'s clearest verified advantages are **token discipline (`11/11` shorter), truncation control (`AIME24` halved), counterfactual retention (`92.7%` vs. `88.0%`), and `MATH-500 Maj@8`/`Pass@16`**.
+- **Key Methodological & Negative Results (Red-Team Audits #3 & #4 — Openly Reported):**
+  1. **Audit #3 Format-Extraction Confounder (`+5` to `+38 pp`):** Strict `\boxed{}` evaluation falsely inflated `M1`'s `procmath_counterfactual` delta to `+33.3 pp` when true format-deconfounded accuracy actually **declined `-4.67 pp`** (`92.7% → 88.0%`) because `Base` wrote correct prose answers without `\boxed{}`. (`M2-DAPO` erased that regression, restoring `92.7%`.)
+  2. **Audit #4 Truncated-Unboxed Grader Leakage & Mechanistic Corrections:** Independent audit of `M2` caught `3` greedy (`amc23`: `1` in `M1`, `2` in `M2`) and `30` `Pass@16` samples where truncated unboxed completions (`hit_max_tokens=True`, including infinite repetition loops) matched an intermediate number via fallback regex. Enforcing `require_box=hit_max` symmetrically across `Base`, `M1`, and `M2` eliminated 100% of these false positives (`amc23` corrected to exact `40.0%` tie for `M1` & `M2`). Audit #4 also established that (a) `M2` and `M1` had **nearly identical final-40-step mean entropy (`0.225` vs. `0.231`)** despite single-step noise, and (b) `DAPOFilterGRPOTrainer`'s batch-level check fired only `1 / 120` batches (`filtered_silent_groups=1`) because soft overlong shaping added non-zero variance across 4-prompt batches — proving `M2`'s efficiency gains came from token-level loss + soft overlong shaping + truncated masking + Clip-Higher rather than dynamic prompt resampling.
+  3. **Zero-KL `Pass@16` Ceiling & Shared OOD Failure (H3 Preview):** Both `M1` (`87.5%`, `-6.2 pp`) and `M2` (`90.6%`, `-3.1 pp`) sit below untrained Base's `93.8%` `MATH-500 Pass@16` (replicating Yue et al.), both regressed identically **`-13.6 pp`** on unseen `polynomial_multiplication` (`22.7% → 9.1%`), and both still truncate at `46.7%` on `AIME25` with hallucinated ` ```output ` blocks (motivating Track 3 `TIR-Dr. GRPO`).
+  4. **H1 Still Pending Stage D Controls:** Spurious controls `C1 (random0.5)` and `C2 (box_only_format)` are queued for the next session; **H1 remains strictly hedged** until those causal comparisons finish.
 - **Preregistration & Literature:** [reports/preregistration.md](reports/preregistration.md) | [reports/literature-review.md](reports/literature-review.md) | [reports/state-of-the-art-review.md](reports/state-of-the-art-review.md)
-- **Red-Team Audit Trail:** [Review #1](reports/reviews/review-01-preregistration.md) | [Review #2](reports/reviews/review-02-code-and-smoke-audit.md) | [Review #3 (`M1` Results)](reports/reviews/review-03-m1-results.md)
+- **Red-Team Audit Trail:** [Review #1](reports/reviews/review-01-preregistration.md) | [Review #2](reports/reviews/review-02-code-and-smoke-audit.md) | [Review #3 (`M1` Results)](reports/reviews/review-03-m1-results.md) | [Review #4 (`M2` Results & Truncation Audit)](reports/reviews/review-04-m2-results.md)
 - **Published Models (HF Collection):** [`M1 Dr. GRPO`](https://huggingface.co/BurnyCoder/math-rlvr-m1-drgrpo-qwen25m-s42) | [`M2 DAPO`](https://huggingface.co/BurnyCoder/math-rlvr-m2-dapo-qwen25m-s42) | [Live Progress Tracker](reports/progress.md)
 <!-- AUTO_HIGHLIGHTS_END -->
 
@@ -152,14 +153,14 @@ $$((27 \times (\frac{5}{4} + 15 \times \frac{5}{5})) \times 13) \times 32$$
 | `M1-DRGRPO-QWEN25M-S42` | `gsm_plus_solvable` | 70.7% | 70.7% | +0.0 pp | 2.0% | 368 |
 | `M1-DRGRPO-QWEN25M-S42` | `gsm8k` | 81.3% | 81.3% | +0.0 pp | 1.3% | 319 |
 | `M1-DRGRPO-QWEN25M-S42` | `math500` | 63.3% | 63.3% | +0.0 pp | 14.0% | 580 |
-| `M1-DRGRPO-QWEN25M-S42` | `amc23` | 42.5% | 37.5% | +5.0 pp | 27.5% | 720 |
+| `M1-DRGRPO-QWEN25M-S42` | `amc23` | 40.0% | 37.5% | +2.5 pp | 27.5% | 720 |
 | `M2-DAPO-QWEN25M-S42` | `procmath_counterfactual` | 92.7% | 92.0% | +0.7 pp | 3.3% | 295 |
 | `M2-DAPO-QWEN25M-S42` | `procmath_ood` | 68.0% | 57.3% | +10.7 pp | 2.0% | 292 |
 | `M2-DAPO-QWEN25M-S42` | `gsm_symbolic_main` | 68.7% | 66.7% | +2.0 pp | 0.7% | 291 |
 | `M2-DAPO-QWEN25M-S42` | `gsm_plus_solvable` | 74.7% | 73.3% | +1.3 pp | 0.0% | 328 |
 | `M2-DAPO-QWEN25M-S42` | `gsm8k` | 84.0% | 84.0% | +0.0 pp | 0.0% | 298 |
 | `M2-DAPO-QWEN25M-S42` | `math500` | 64.0% | 63.3% | +0.7 pp | 10.0% | 530 |
-| `M2-DAPO-QWEN25M-S42` | `amc23` | 45.0% | 32.5% | +12.5 pp | 22.5% | 666 |
+| `M2-DAPO-QWEN25M-S42` | `amc23` | 40.0% | 32.5% | +7.5 pp | 22.5% | 666 |
 <!-- AUTO_FORMAT_AUDIT_END -->
 
 ### Plain-Language Summary: Where `M1 (Dr. GRPO)` & `M2 (DAPO)` Got Better vs. Worse Than Untrained Base
@@ -183,7 +184,7 @@ Full 38-run specifications and GPU budgets live in [reports/planned-runs.md](rep
 | 04 | `EVAL-BASE-LLAMA32` | A | **PLANNED** | `unsloth/Llama-3.2-1B-Instruct` | Untrained non-Qwen cross-family Llama-3.2-1B-Instruct baseline | H4 |
 | 05 | `EVAL-BASE-QWEN25M-TIR` | A | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Zero-shot Tool-Integrated control (Python/SymPy sandbox, no RL) | H5 |
 | 06 | `M1-DRGRPO-QWEN25M-S42` | B | **DONE** | `Qwen/Qwen2.5-Math-1.5B` | Reference Main Method: Dr. GRPO (loss_type=dr_grpo, scale_rewards=none, beta=0) | H1, H2, H3 |
-| 07 | `M2-DAPO-QWEN25M-S42` | C | **EVALUATING** (11/11 greedy + MATH-500 Pass@16 done; Tier C Pass@16 finishing) | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: DAPO (token-mean, Clip-Higher 0.28, overlong mask+shaping, filter_groups, matched rollouts) | H2 |
+| 07 | `M2-DAPO-QWEN25M-S42` | C | **DONE** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: DAPO (token-mean, Clip-Higher 0.28, overlong mask+shaping, filter_groups, matched rollouts) | H2 |
 | 08 | `M3-DRGRPO-QWEN3-S42` | C | **PLANNED** | `Qwen/Qwen3-1.7B` | Diff vs M1: Qwen3-1.7B backbone (enable_thinking=False, 1024 budget) | H4 |
 | 09 | `M4-DRGRPO-LLAMA32-S42` | C | **PLANNED** | `unsloth/Llama-3.2-1B-Instruct` | Diff vs M1: Non-Qwen cross-family Llama-3.2-1B-Instruct backbone | H4 |
 | 10 | `C1-RAND05-QWEN25M-S42` | D | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: Spurious random0.5 Bernoulli(0.5) reward (clipping active, num_iterations=2) | H1 |
@@ -275,12 +276,13 @@ uv run math-rlvr build-reports
 
 - [x] Literature review, SoTA codebase audit, preregistration, and planned 38-run matrix
 - [x] Red-Team Review #1 (pre-results methodology audit)
-- [x] Core modular package (`src/math_rlvr/`) + full unit & GPU integration TDD suite (`28/28` passing)
+- [x] Core modular package (`src/math_rlvr/`) + full unit & GPU integration TDD suite (`29/29` passing)
 - [x] Red-Team Audit #2 (code, math, leakage, and anti-reward-hacking review + `SMOKE-00` verified)
 - [x] Stage B (`Run 06` — 12h Milestone): `M1-DRGRPO-QWEN25M-S42` + `Run 01` baseline + HF Collection upload + Red-Team Audit #3 (format-extraction bias caught & resolved)
-- [ ] Stage A remaining (`Runs 02–05`) & Stage C (`Runs 07–09` — **`Run 07: M2-DAPO-QWEN25M-S42` training now!**) + Red-Team Audit #4
-- [ ] Stages D–G (`Runs 10–26`): Spurious controls (`C1–C4`), trained baselines (`B1–B2`), ablations (`A1–A5`), 3-seed & HP sweeps + Red-Team Audits #5–6
-- [ ] Stage H (`Runs 27–37`): Track 2 (`SFT → Dr. GRPO`), Track 1B (`Qwen3-Think`), Track 3 (`TIR-Dr. GRPO` Python/SymPy sandbox), Track 4 (`Scratch-Math-35M`) + Red-Team Audits #7–8
+- [x] Stage C (`Run 07`): `M2-DAPO-QWEN25M-S42` full 1,920-rollout training + 11-benchmark & 5-benchmark `Pass@16` eval + HF Collection upload + Red-Team Audit #4 (truncated-unboxed grader guard & mechanistic attribution)
+- [ ] *(Postponed to next session)* Upgrade `DAPOFilterGRPOTrainer` to prompt-level math-accuracy `filter_groups` before multi-seed DAPO runs; complete Stage A/C cross-family models (`Runs 02–05, 08–09`: `Qwen3-1.7B` & `Llama-3.2-1B-Instruct`)
+- [ ] *(Next session)* Stages D–G (`Runs 10–26`): Spurious controls (`C1–C4`), trained baselines (`B1–B2`), ablations (`A1–A5`), 3-seed & HP sweeps + Red-Team Audits #5–6
+- [ ] *(Next session)* Stage H (`Runs 27–37`): Track 2 (`SFT → Dr. GRPO`), Track 1B (`Qwen3-Think`), Track 3 (`TIR-Dr. GRPO` Python/SymPy sandbox), Track 4 (`Scratch-Math-35M`) + Red-Team Audits #7–8
 - [ ] Final `reports/paper.pdf`, X/Twitter & NeurIPS poster diagrams, live GitHub Pages explorer, and Final Independent Scientific Audit #8
 
 ---
