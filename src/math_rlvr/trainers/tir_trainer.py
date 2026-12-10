@@ -67,6 +67,7 @@ def generate_tir_trajectory(
         gen_kwargs: dict[str, Any] = {
             "max_new_tokens": step_budget,
             "do_sample": do_sample,
+            "use_cache": True,
             "pad_token_id": tokenizer.pad_token_id,
             "eos_token_id": tokenizer.eos_token_id,
             "stop_strings": [TORL_OBS_START],

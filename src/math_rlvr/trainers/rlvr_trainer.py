@@ -163,6 +163,10 @@ def run_rlvr_training(
         mask_truncated_completions=cfg.mask_truncated_completions,
         temperature=1.0,
         top_p=1.0,
+        # Crucial for transformers 5.27 + trl 1.20: GenerationConfig().use_cache defaults to None,
+        # falling back to model.config.use_cache=False (needed for grad checkpointing) and crippling
+        # rollout generation speed ~3x unless explicitly enabled in generation_kwargs!
+        generation_kwargs={"use_cache": True},
         bf16=True,
         gradient_checkpointing=True,
         gradient_checkpointing_kwargs={"use_reentrant": False},
