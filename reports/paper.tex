@@ -78,7 +78,7 @@ Table~\ref{tab:main} aggregates Greedy \texttt{Pass@1}, sampled \texttt{Pass@16}
     \toprule
     \textbf{Comparison (A vs.\ B)} & \textbf{Benchmark} & \textbf{$\Delta$ pp [95\% CI]} & \textbf{McNemar $p$} & \textbf{Holm $p$} & \textbf{Cohen's $h$} \\
     \midrule
-    M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & procmath\_ood & +2.00 [-2.67, +7.33] & 0.6072 & 1 & +0.042 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & procmath\_counterfactual & -4.67 [-9.33, +0.00] & 0.09229 & 1 & -0.159 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm\_symbolic\_main & +11.33 [+3.98, +19.33] & 0.007632 & 0.1145 & +0.244 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm\_symbolic\_p2 & +6.67 [-1.33, +14.67] & 0.1433 & 1 & +0.136 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm\_plus\_solvable & +5.33 [-1.33, +12.00] & 0.1849 & 1 & +0.114 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm8k & +4.67 [-1.33, +10.67] & 0.1892 & 1 & +0.115 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & math500 & +2.67 [-4.00, +9.33] & 0.5716 & 1 & +0.055 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & amc23 & +12.50 [-2.50, +27.50] & 0.2266 & 1 & +0.265 \\ M2-DAPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & procmath\_ood & +2.67 [-2.67, +8.00] & 0.4807 & 1 & +0.057 \\ M2-DAPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & procmath\_counterfactual & +0.00 [-4.67, +4.67] & 1 & 1 & +0.000 \\ M2-DAPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm\_symbolic\_main & +6.00 [+0.00, +12.67] & 0.09314 & 1 & +0.127 \\ M2-DAPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm\_symbolic\_p2 & +6.00 [-0.67, +12.67] & 0.1221 & 1 & +0.122 \\ M2-DAPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm\_plus\_solvable & +9.33 [+4.00, +14.67] & 0.001312 & 0.021 & +0.204 \\ M2-DAPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm8k & +7.33 [+2.00, +12.67] & 0.01273 & 0.1782 & +0.185 \\ M2-DAPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & math500 & +3.33 [-2.00, +9.33] & 0.3593 & 1 & +0.069 \\ M2-DAPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & amc23 & +12.50 [-2.50, +27.50] & 0.2266 & 1 & +0.265 \\
+    M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & procmath\_id & +1.33 [-2.00, +4.67] & 0.6875 & 1 & +0.043 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & procmath\_ood & +2.00 [-2.67, +7.33] & 0.6072 & 1 & +0.042 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & procmath\_counterfactual & -4.67 [-9.33, +0.00] & 0.09229 & 0.9229 & -0.159 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm\_symbolic\_main & +11.33 [+3.98, +19.33] & 0.007632 & 0.08395 & +0.244 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm\_symbolic\_p2 & +6.67 [-1.33, +14.67] & 0.1433 & 1 & +0.136 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm\_plus\_solvable & +5.33 [-1.33, +12.00] & 0.1849 & 1 & +0.114 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm8k & +4.67 [-1.33, +10.67] & 0.1892 & 1 & +0.115 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & math500 & +2.67 [-4.00, +9.33] & 0.5716 & 1 & +0.055 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & amc23 & +12.50 [-2.50, +27.50] & 0.2266 & 1 & +0.265 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & aime24 & +3.33 [-6.67, +13.33] & 1 & 1 & +0.155 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & aime25 & +0.00 [+0.00, +0.00] & 1 & 1 & +0.000 \\ M2-DAPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & procmath\_id & +1.33 [-2.67, +5.33] & 0.7266 & 1 & +0.043 \\ M2-DAPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & procmath\_ood & +2.67 [-2.67, +8.00] & 0.4807 & 1 & +0.057 \\ M2-DAPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & procmath\_counterfactual & +0.00 [-4.67, +4.67] & 1 & 1 & +0.000 \\ M2-DAPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm\_symbolic\_main & +6.00 [+0.00, +12.67] & 0.09314 & 0.8383 & +0.127 \\ M2-DAPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm\_symbolic\_p2 & +6.00 [-0.67, +12.67] & 0.1221 & 0.9766 & +0.122 \\
     \bottomrule
   \end{tabular}
 \end{table*}
@@ -100,8 +100,15 @@ Table~\ref{tab:main} aggregates Greedy \texttt{Pass@1}, sampled \texttt{Pass@16}
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/training_dynamics.png}
-  \caption{Real-time RLVR training reward, cumulative true symbolic accuracy, and mean completion length dynamics.}
+  \caption{Real-time 4-panel RLVR training telemetry: combined reward, policy loss and token entropy (dashed), cumulative true symbolic accuracy, and mean completion length.}
   \label{fig:dyn}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/positive_vs_negative_results.png}
+  \caption{Left: Paired accuracy deltas vs.\ untrained Base across all 11 benchmarks plus \texttt{MATH-500 Pass@16} showing both positive gains ($*$ denotes Holm-Bonferroni $p < 0.05$) and negative regressions/narrowing. Right: Audit~\#3 format-extraction bias gap (Deconfounded $-$ Strict \texttt{\textbackslash boxed\{\}}).}
+  \label{fig:posneg}
 \end{figure*}
 
 \section{Format-Extraction \& Truncation Audits (Red-Team Audits \#3 \& \#4)}
@@ -122,6 +129,12 @@ Two critical methodological confounders were caught and permanently fixed via in
 \end{table*}
 
 \section{Qualitative Side-by-Side Model Outputs}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/output_examples_comparison.png}
+  \caption{Side-by-side concrete inputs, expected ground truth, and model outputs showing both a positive RLVR win (top) and an honest RLVR failure where Base succeeded (bottom).}
+  \label{fig:examples}
+\end{figure*}
 \paragraph{Example (procmath\_ood / randcalc\_ood\_93000\_1)}
 \textbf{Problem:} Compute the exact value of the following expression and write your final answer as an integer or simplified fraction inside \textbackslash\{\}boxed\{\}:
 \$\$((27 \textbackslash\{\}times (\textbackslash\{\}frac\{5\}\{4\} + 15 \textbackslash\{\}times \textbackslash\{\}frac\{5\}\{5\})) \textbackslash\{\}times 13) \textbackslash\{\}times 32\$\$ \quad \textbf{Gold:} \texttt{182520}
@@ -201,7 +214,7 @@ By uniting bias-corrected RLVR, active-clipping spurious controls, matched-compu
 
 \appendix
 \section{Reproducibility and Artifact Availability}
-Full code, preregistration, leakage audit JSONs, raw evaluation JSONLs, and red-team reviews are published at \url{https://github.com/BurnyCoder/training-llms-for-math}, interactive visualizations at \url{https://burnycoder.github.io/training-llms-for-math/}, and all model weights in Hugging Face Collection \texttt{BurnyCoder/training-llms-for-math-6b19c932bf53a610287a8167}.
+Full code, preregistration, leakage audit JSONs, raw evaluation JSONLs, and red-team reviews are published at \url{https://github.com/BurnyCoder/training-llms-for-math-reinforcement-learning-drgrpo-dapo-finetuning}, interactive visualizations at \url{https://burnycoder.github.io/training-llms-for-math-reinforcement-learning-drgrpo-dapo-finetuning/}, and all model weights in Hugging Face Collection \texttt{BurnyCoder/training-llms-for-math-6b19c932bf53a610287a8167}.
 
 \section*{AI Statement}
 Antigravity wrote this codebase and paper draft according to the exact scientific and engineering specification provided by the human author (Libor ``Burny'' Burian), and human cleanup, verification, and rewriting are in progress.

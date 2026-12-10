@@ -68,8 +68,11 @@ Comparing format-deconfounded lenient grading against strict `\boxed{}` grading 
 ## Figures
 
 - Architecture: `reports/figures/architecture_diagram.png`
+- Animated Training & Eval Evolution: `reports/figures/rlvr_training_evolution.gif`
+- Positive vs. Negative Results & Format Bias: `reports/figures/positive_vs_negative_results.png`
+- Concrete Output Comparison Card: `reports/figures/output_examples_comparison.png`
 - Benchmark Accuracy: `reports/figures/accuracy_comparison.png`
 - Pass@k Frontier: `reports/figures/pass_at_k_curves.png`
-- Training Dynamics: `reports/figures/training_dynamics.png`
+- 4-Panel Training Dynamics (Reward, Loss & Entropy, Accuracy, Length): `reports/figures/training_dynamics.png`
 - X/Twitter Summary: `reports/figures/twitter_summary.png`
 - NeurIPS Poster: `reports/figures/neurips_poster.png`
