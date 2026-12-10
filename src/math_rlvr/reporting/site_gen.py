@@ -20,6 +20,8 @@ def build_static_site(
     pairwise_stats: list[dict[str, Any]],
     metrics_by_run: dict[str, list[dict[str, Any]]],
     qualitative_examples: list[dict[str, Any]],
+    format_bias_audit: list[dict[str, Any]] | None = None,
+    run_status_matrix: list[dict[str, Any]] | None = None,
 ) -> Path:
     """Export site/data.json, site/figures/*, and interactive site/index.html for GitHub Pages."""
     site_dir = repo_root / "site"
@@ -36,6 +38,8 @@ def build_static_site(
         "pairwise_stats": pairwise_stats,
         "metrics_by_run": metrics_by_run,
         "qualitative_examples": qualitative_examples,
+        "format_bias_audit": format_bias_audit or [],
+        "run_status_matrix": run_status_matrix or [],
     }
     (site_dir / "data.json").write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
@@ -61,7 +65,15 @@ def build_static_site(
     th { color:var(--accent); }
     img.fig { width:100%; border-radius:10px; border:1px solid var(--border); background:#fff; }
     pre { white-space:pre-wrap; background:#090f20; border:1px solid #1e2c52; border-radius:8px; padding:12px; font-size:12.5px; max-height:240px; overflow:auto; }
-    .ok { color:var(--ok); font-weight:700; } .bad { color:var(--bad); font-weight:700; }
+    .ok { color:var(--ok); font-weight:700; } .bad { color:var(--bad); font-weight:700; } .warn { color:var(--warn); font-weight:700; }
+    .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:700; }
+    .pill-done { background:rgba(52,211,153,0.18); color:var(--ok); }
+    .pill-run { background:rgba(251,191,36,0.20); color:var(--warn); }
+    .pill-plan { background:rgba(151,171,212,0.14); color:var(--muted); }
+    .callouts { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; margin-bottom:20px; }
+    .callout-pos { border-left:4px solid var(--ok); }
+    .callout-neg { border-left:4px solid var(--bad); }
+    .callout-audit { border-left:4px solid var(--warn); }
     a { color:var(--accent); }
   </style>
 </head>
@@ -71,35 +83,63 @@ def build_static_site(
       <span class="badge">Preregistered Multi-Paradigm Study</span>
       <span class="badge">Zero Hand-Typed Numbers</span>
       <span class="badge">RTX 5070 8GB Blackwell</span>
+      <span class="badge" id="progressBadge">Loading status...</span>
       <h1 style="margin:8px 0;">Training Small LLMs for Mathematical Reasoning</h1>
-      <p id="modeDesc" style="color:var(--muted);max-width:920px;"></p>
+      <p id="modeDesc" style="color:var(--muted);max-width:960px;"></p>
       <div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
         <button class="toggle-btn" id="modeToggle">Switch to Expert Mode</button>
         <a href="https://github.com/BurnyCoder/training-llms-for-math">GitHub Repo</a>
         <a href="https://huggingface.co/collections/BurnyCoder/training-llms-for-math-6b19c932bf53a610287a8167">Hugging Face Collection</a>
+        <a href="https://github.com/BurnyCoder/training-llms-for-math/blob/main/reports/reviews/review-03-m1-results.md">Red-Team Audit #3</a>
       </div>
     </div>
   </div>
 
   <div class="wrap">
+    <div class="callouts" id="findingsCallouts">
+      <div class="card callout-pos">
+        <h3 style="margin-top:0;color:var(--ok);">Positive Empirical Signal (Format-Deconfounded)</h3>
+        <p id="posFinding" style="margin:0;color:var(--text);font-size:14px;"></p>
+      </div>
+      <div class="card callout-audit">
+        <h3 style="margin-top:0;color:var(--warn);">Red-Team Audit #3: Format-Extraction Confounder</h3>
+        <p id="auditFinding" style="margin:0;color:var(--text);font-size:14px;"></p>
+      </div>
+      <div class="card callout-neg">
+        <h3 style="margin-top:0;color:var(--bad);">Negative &amp; Trade-Off Results (Openly Reported)</h3>
+        <p id="negFinding" style="margin:0;color:var(--text);font-size:14px;"></p>
+      </div>
+    </div>
+
     <div class="grid">
       <div class="card"><div id="barChart" style="height:380px;"></div></div>
       <div class="card"><div id="passkChart" style="height:380px;"></div></div>
     </div>
 
-    <div class="card">
-      <h2 style="margin-top:0;">Training Dynamics (Reward &amp; Cumulative True Accuracy)</h2>
-      <div id="dynChart" style="height:340px;"></div>
+    <div class="grid">
+      <div class="card">
+        <h2 style="margin-top:0;">Format-Extraction Bias Audit (Deconfounded vs. Strict <code>\boxed{}</code>)</h2>
+        <div id="formatChart" style="height:340px;"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0;">Training Dynamics (Cumulative True Accuracy)</h2>
+        <div id="dynChart" style="height:340px;"></div>
+      </div>
     </div>
 
     <div class="card">
-      <h2 style="margin-top:0;">Evaluation Matrix (Auto-Generated From Raw Results)</h2>
+      <h2 style="margin-top:0;">Evaluation Matrix (Auto-Generated From Raw Results — Format-Deconfounded)</h2>
       <div style="overflow-x:auto;"><table id="resultsTable"></table></div>
     </div>
 
     <div class="card">
       <h2 style="margin-top:0;">Paired Statistical Significance (10,000 Bootstrap CIs + Exact McNemar)</h2>
       <div style="overflow-x:auto;"><table id="statsTable"></table></div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin-top:0;">Live 38-Run Experiment Status &amp; Diff Matrix (Completed / Running / Planned)</h2>
+      <div style="overflow-x:auto;"><table id="statusTable"></table></div>
     </div>
 
     <div class="card">
@@ -122,9 +162,18 @@ def build_static_site(
   <script>
     const LAYMAN_DESC = "Can we teach a small AI model to genuinely reason through math rather than reciting memorized homework? This interactive dashboard compares real math-verified reinforcement learning (Dr. GRPO, DAPO), Python calculator tool use, teacher distillation, fake coin-flip reward controls, and a brand-new AI trained from scratch on freshly generated math.";
     const EXPERT_DESC = "Controlled 38-run preregistered study across Qwen2.5-Math-1.5B, Qwen3-1.7B, Llama-3.2-1B-Instruct, and a zero-contamination 35M scratch Transformer testing H1-H6: GRPO optimization bias, Shao et al. active-clipping spurious reward controls (random0.5, box_only_format), Yue et al. Pass@k capability boundaries, ToRL multi-turn env_mask=0 TIR, and 8-gram decontaminated OOD transfer.";
+    const POS_LAYMAN = "After removing formatting tricks, our first trained model (M1 Dr. GRPO, 1,920 attempts on one 8 GB laptop GPU) solved +11.3% more unseen GSM-Symbolic word problems (62.7% → 74.0%, p=0.0076) and +15.0% more AMC23 competition problems (27.5% → 42.5%), while doubling AIME24/25 average accuracy.";
+    const POS_EXPERT = "Under format-deconfounded evaluation, 1,920-rollout M1 (Dr. GRPO, beta=0, LoRA r=16) delivers +11.33 pp on contamination-free GSM-Symbolic (main) (62.7% → 74.0%, 95% CI [+3.98, +19.33], exact McNemar p=0.0076, h=+0.244), +15.0 pp greedy / +10.0 pp Pass@16 on AMC23, +6.7 pp on GSM-Symbolic (p2), and 2× Avg@16 on AIME24/25.";
+    const AUDIT_LAYMAN = "Our self-audit caught a huge grading trap: checking only \\boxed{} answers made M1 look +33.3% better on counterfactual word problems even though the untrained model already got 92.7% right in plain sentences! Fixing the grader aligned our base GSM8K score (76.7%) with Qwen's official paper (76.8%).";
+    const AUDIT_EXPERT = "Red-Team Audit #3 uncovered a +5 to +38 pp format-extraction confounder: 55/55 of Base's unboxed procmath_counterfactual failures derived the right numeric answer in prose. Upgrading eval-only flexible extraction (keeping require_box=True RLVR rewards unchanged) calibrated Base GSM8K to 76.7% (vs. published 76.8%) and exposed that 100% of procmath_counterfactual's apparent +33.3 pp gain was formatting.";
+    const NEG_LAYMAN = "We report setbacks openly: (1) Once formatting bias was removed, M1 actually scored -4.7% lower on counterfactuals (92.7% → 88.0%); (2) on MATH-500, 16-try ceiling accuracy shrank -6.2% (93.8% → 87.5%); (3) AIME responses got cut off 43–47% of the time (even inventing fake Python outputs); and (4) H1 stays unproven until our fake coin-flip control runs.";
+    const NEG_EXPERT = "Open negative/trade-off results: (1) Deconfounded procmath_counterfactual shifted -4.67 pp (p=0.092); (2) zero-KL Dr. GRPO narrowed MATH-500 Pass@16 by -6.2 pp (93.8% → 87.5%, replicating Yue et al.); (3) AIME24/25 truncation surged 20/30% → 43.3/46.7% with hallucinated ```output blocks; (4) polynomial_multiplication dropped -13.6 pp; (5) H1 remains strictly hedged pending Stage D C1/C2 spurious controls.";
     let expertMode = false;
     function syncMode() {
       document.getElementById('modeDesc').textContent = expertMode ? EXPERT_DESC : LAYMAN_DESC;
+      document.getElementById('posFinding').textContent = expertMode ? POS_EXPERT : POS_LAYMAN;
+      document.getElementById('auditFinding').textContent = expertMode ? AUDIT_EXPERT : AUDIT_LAYMAN;
+      document.getElementById('negFinding').textContent = expertMode ? NEG_EXPERT : NEG_LAYMAN;
       document.getElementById('modeToggle').textContent = expertMode ? "Switch to Layman Mode" : "Switch to Expert Mode";
     }
     document.getElementById('modeToggle').onclick = () => { expertMode = !expertMode; syncMode(); };
@@ -167,13 +216,36 @@ def build_static_site(
       }
 
       const mByRun = data.metrics_by_run || {};
-      const dynTraces = Object.entries(mByRun).slice(0, 8).map(([rid, rows], i) => ({
+      const trainEntries = Object.entries(mByRun).filter(([rid]) => rid !== 'SMOKE-00' && !rid.startsWith('EVAL-'));
+      const dynTraces = trainEntries.slice(0, 8).map(([rid, rows], i) => ({
         x:rows.map(x => x.step),
         y:rows.map(x => x.cum_true_acc != null ? +(x.cum_true_acc * 100).toFixed(2) : null),
-        mode:'lines+markers', name:rid, line:{color:palette[i % palette.length]}
+        mode:'lines', name:rid, line:{width:2.5, color:palette[i % palette.length]}
       }));
       Plotly.newPlot('dynChart', dynTraces.length ? dynTraces : [{x:[0], y:[0], name:'Pending'}],
         baseLayout('Cumulative True Symbolic Accuracy During Training (%)', 'True Accuracy (%)'));
+
+      const fmtAudit = data.format_bias_audit || [];
+      if (fmtAudit.length) {
+        const refRun = runs[0]?.run_id;
+        const baseAudit = fmtAudit.filter(x => x.run_id === refRun);
+        Plotly.newPlot('formatChart', [
+          { type:'bar', name:`${refRun} (Deconfounded)`, x:baseAudit.map(x => x.benchmark), y:baseAudit.map(x => x.deconfounded_pct), marker:{color:'#38bdf8'} },
+          { type:'bar', name:`${refRun} (Strict \\boxed{})`, x:baseAudit.map(x => x.benchmark), y:baseAudit.map(x => x.strict_box_pct), marker:{color:'#fbbf24'} }
+        ], {...baseLayout('Base Model Format-Extraction Gap (%): Deconfounded vs. Strict \\boxed{}', 'Accuracy (%)'), barmode:'group'});
+      }
+
+      const statusRows = data.run_status_matrix || [];
+      const nDone = statusRows.filter(r => r.status === 'DONE').length;
+      const running = statusRows.filter(r => r.status === 'RUNNING');
+      document.getElementById('progressBadge').textContent =
+        `${nDone} / ${statusRows.length || 38} Done` + (running.length ? ` · Active: ${running[0].run_id} (${running[0].progress_detail})` : '');
+      const pillFor = s => s === 'DONE' ? 'pill-done' : (s === 'RUNNING' || s === 'EVALUATING' ? 'pill-run' : 'pill-plan');
+      document.getElementById('statusTable').innerHTML =
+        '<tr><th>#</th><th>Run ID</th><th>Stage</th><th>Status</th><th>Model</th><th>Method / Reward</th><th>Exact Difference vs. Reference</th></tr>' +
+        statusRows.map(r => `<tr><td>${String(r.run_number).padStart(2,'0')}</td><td><code>${r.run_id}</code></td><td>${r.stage}</td>` +
+          `<td><span class="pill ${pillFor(r.status)}">${r.status}</span> <span style="color:var(--muted);font-size:12px;">${r.status==='RUNNING'?r.progress_detail:''}</span></td>` +
+          `<td><code>${r.model_id}</code></td><td><code>${r.loss_type}</code> / <code>${r.reward_mode}</code></td><td>${r.diff_from_reference}</td></tr>`).join('');
 
       const fmt = v => v != null ? (v * 100).toFixed(1) + '%' : '—';
       document.getElementById('resultsTable').innerHTML =

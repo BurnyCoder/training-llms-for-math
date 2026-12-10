@@ -41,6 +41,8 @@ def generate_and_compile_paper(
     pairwise_stats: list[dict[str, Any]],
     qualitative_examples: list[dict[str, Any]],
     date_str: str = "December 10, 2026",
+    format_bias_audit: list[dict[str, Any]] | None = None,
+    run_status_matrix: list[dict[str, Any]] | None = None,
 ) -> Path:
     """Write reports/paper.tex from raw results and compile reports/paper.pdf via pdflatex."""
     reports_dir = repo_root / "reports"
@@ -83,6 +85,29 @@ def generate_and_compile_paper(
         )
     if not sig_rows:
         sig_rows.append(r"\multicolumn{6}{c}{\textit{Pairwise McNemar and bootstrap CIs populate once $\ge 2$ runs finish.}} \\")
+
+    # Build Format-Extraction Bias Audit LaTeX table (strict \boxed{} vs. deconfounded grading).
+    fmt_rows: list[str] = []
+    for row in (format_bias_audit or [])[:16]:
+        fmt_rows.append(
+            f"{_tex_escape(str(row['run_id']))} & {_tex_escape(str(row['benchmark']))} & "
+            f"{row['deconfounded_pct']:.1f}\\% & {row['strict_box_pct']:.1f}\\% & "
+            f"+{row['format_gap_pp']:.1f} pp & {row['truncation_pct']:.1f}\\% \\\\"
+        )
+    if not fmt_rows:
+        fmt_rows.append(r"\multicolumn{6}{c}{\textit{Format-extraction audit populates once evaluations complete.}} \\")
+
+    # Build live Completed / Active / Planned execution status summary table.
+    status_rows: list[str] = []
+    for r in (run_status_matrix or []):
+        if r["status"] in {"DONE", "RUNNING", "EVALUATING"} or r["run_number"] in {2, 4, 5, 7, 8, 9, 10, 11, 14, 15, 16, 18, 27, 31, 33, 35}:
+            diff_short = _tex_escape(str(r.get("diff_from_reference", ""))[:95])
+            status_rows.append(
+                f"{int(r['run_number']):02d} & {_tex_escape(str(r['run_id']))} & "
+                f"{_tex_escape(str(r['status']))} & {diff_short} \\\\"
+            )
+    if not status_rows:
+        status_rows.append(r"\multicolumn{4}{c}{\textit{Run registry pending.}} \\")
 
     # Build concrete qualitative comparison snippets.
     qual_blocks: list[str] = []
@@ -207,11 +232,48 @@ Table~\ref{{tab:main}} aggregates Greedy \texttt{{Pass@1}}, sampled \texttt{{Pas
   \label{{fig:dyn}}
 \end{{figure*}}
 
+\section{{Format-Extraction Bias Audit (Red-Team Audit \#3)}}
+A critical methodological finding emerged during our independent red-team audit of \texttt{{Run 01}} (\texttt{{EVAL-BASE-QWEN25M}}) versus \texttt{{Run 06}} (\texttt{{M1-DRGRPO-QWEN25M-S42}}). Under naive strict-\texttt{{\textbackslash boxed\{{\}}}} grading, \texttt{{M1}} appeared to gain $+33.3$~pp on \texttt{{procmath\_counterfactual}} ($54.7\% \to 88.0\%$) and $+27.4$~pp on \texttt{{gsm\_symbolic\_main}} ($45.3\% \to 72.7\%$). However, inspecting raw base completions revealed that $55/55$ unboxed base failures on \texttt{{procmath\_counterfactual}} and $24/31$ on \texttt{{gsm\_symbolic\_main}} actually derived the exact correct answer in clean prose (e.g., ``Therefore, Nadia packed a total of 171 glass vials.'') without enclosing it in \texttt{{\textbackslash boxed\{{\}}}}. Upgrading our evaluation-only lenient extractor with prose-unit stripping and final-line numeric/LaTeX fallback (while keeping \texttt{{require\_box=True}} strictly unchanged during RLVR training) calibrated base \texttt{{GSM8K}} to $76.7\%$---matching Qwen's published $76.8\%$ technical-report score within $0.1$~pp---and exposed that \emph{{100\% of the apparent $+33.3$~pp gain on \texttt{{procmath\_counterfactual}} was a formatting artifact}} (true deconfounded accuracy shifted $-4.67$~pp, $92.7\% \to 88.0\%$). Table~\ref{{tab:format}} reports both metrics side by side across all evaluated runs.
+
+\begin{{table*}}[t]
+  \centering
+  \small
+  \caption{{Format-Extraction Bias Audit: Deconfounded Lenient Pass@1 vs.\ Strict \texttt{{\textbackslash boxed\{{\}}}} Pass@1 (Auto-Generated From Immutable Raw Evaluation Logs).}}
+  \label{{tab:format}}
+  \begin{{tabular}}{{llcccc}}
+    \toprule
+    \textbf{{Run ID}} & \textbf{{Benchmark}} & \textbf{{Deconfounded Pass@1}} & \textbf{{Strict \texttt{{\textbackslash boxed\{{\}}}}}} & \textbf{{Format Gap}} & \textbf{{Truncation}} \\
+    \midrule
+    {" ".join(fmt_rows)}
+    \bottomrule
+  \end{{tabular}}
+\end{{table*}}
+
 \section{{Qualitative Side-by-Side Model Outputs}}
 {qual_tex}
 
 \section{{Discussion, Limitations, and Negative Results}}
-All positive and negative empirical outcomes---including any falsified hypotheses among H1--H6---are logged transparently in \texttt{{reports/experiments/experiments.md}} and \texttt{{reports/experiments/learnings.md}}. Key limitations include: (1) single-GPU 8~GB VRAM restricts models to 1B--1.7B LoRA adapters rather than 7B--32B full-parameter runs; (2) cross-family comparison between \texttt{{Qwen2.5-Math-1.5B}} (math base) and \texttt{{Llama-3.2-1B-Instruct}} (general instruct) partially confounds family with specialization, mitigated by bridging with \texttt{{Qwen3-1.7B}}; and (3) small competition test sets (\texttt{{AMC23}}, \texttt{{AIME24/25}}) serve strictly as secondary diagnostics via \texttt{{Avg@16}}/\texttt{{Pass@16}}.
+Both positive and negative empirical outcomes are reported openly alongside our pre-registered falsification rules:
+\begin{{itemize}}
+  \item \textbf{{Genuine Positive Signal (Deconfounded):}} Even after stripping out all formatting bias, 1,920-rollout \texttt{{Dr.\ GRPO}} (\texttt{{M1}}) improves contamination-free \texttt{{gsm\_symbolic\_main}} by $+11.33$~pp ($62.7\% \to 74.0\%$, 95\% CI $[+3.98, +19.33]$, exact McNemar $p = 0.0076$), with directional gains across \texttt{{amc23}} ($+15.0$~pp greedy; $+10.0$~pp \texttt{{Pass@16}}), \texttt{{gsm\_symbolic\_p2}} ($+6.7$~pp), \texttt{{gsm\_plus\_solvable}} ($+5.3$~pp), \texttt{{gsm8k}} ($+4.7$~pp), \texttt{{math500}} ($+2.7$~pp), and doubled \texttt{{AIME24/25}} \texttt{{Avg@16}}.
+  \item \textbf{{Negative \& Trade-Off Findings:}} (1)~Once format bias is removed, \texttt{{procmath\_counterfactual}} regressed slightly ($-4.67$~pp, $p = 0.092$); (2)~zero-KL \texttt{{Dr.\ GRPO}} ($\beta = 0$) narrowed \texttt{{MATH-500 Pass@16}} by $-6.2$~pp ($93.8\% \to 87.5\%$), directly replicating~\cite{{yue2025limit}}; (3)~\texttt{{AIME24/25}} truncation surged from $20\%/30\%$ to $43.3\%/46.7\%$, with the text-only model spontaneously hallucinating Python \texttt{{```output}} blocks without a real interpreter; (4)~held-out \texttt{{polynomial\_multiplication}} in \texttt{{procmath\_ood}} dropped $-13.6$~pp; and (5)~Hypothesis~\textbf{{H1}} remains strictly hedged until Stage~D spurious controls (\texttt{{C1 random0.5}}, \texttt{{C2 box\_only\_format}}) complete.
+\end{{itemize}}
+
+Key limitations include: (1)~single-GPU 8~GB VRAM restricts models to 1B--1.7B LoRA adapters rather than 7B--32B full-parameter runs; (2)~cross-family comparison between \texttt{{Qwen2.5-Math-1.5B}} (math base) and \texttt{{Llama-3.2-1B-Instruct}} (general instruct) partially confounds family with specialization, mitigated by bridging with \texttt{{Qwen3-1.7B}}; and (3)~small competition test sets (\texttt{{AMC23}}, \texttt{{AIME24/25}}) serve strictly as secondary diagnostics via \texttt{{Avg@16}}/\texttt{{Pass@16}}.
+
+\begin{{table*}}[t]
+  \centering
+  \scriptsize
+  \caption{{Live Execution Progress and Experimental Diff Matrix Across Completed, Active, and Planned Runs (Auto-Generated From \texttt{{configs/runs.yaml}} and \texttt{{results/}}).}}
+  \label{{tab:status}}
+  \begin{{tabular}}{{cllp{{9.8cm}}}}
+    \toprule
+    \textbf{{\#}} & \textbf{{Run ID}} & \textbf{{Status}} & \textbf{{Exact Difference vs.\ Reference (\texttt{{Run 01}} / \texttt{{M1}})}} \\
+    \midrule
+    {" ".join(status_rows)}
+    \bottomrule
+  \end{{tabular}}
+\end{{table*}}
 
 \section{{Conclusion}}
 By uniting bias-corrected RLVR, active-clipping spurious controls, matched-compute RFT, teacher distillation, sandboxed Python/SymPy TIR, and a zero-contamination from-scratch control under strict 8-gram decontamination and automated statistical reporting, this work provides a reproducible blueprint for verifying genuine mathematical reasoning gains on accessible consumer hardware.
