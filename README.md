@@ -24,13 +24,17 @@
 
 ## Status & Highlights (Auto-Updated From `results/`)
 
-> **Current Stage:** Pre-results preregistration & literature audit complete (`0 / 38` runs executed). All tables, confidence intervals, figures, X/Twitter & NeurIPS poster diagrams, and side-by-side concrete model outputs below are auto-populated by `uv run math-rlvr build-reports` as each run completes.
+> **Current Stage:** Stage B **12-Hour Milestone Complete** (`3 / 38` runs done: `Run 00` smoke check, `Run 01: EVAL-BASE-QWEN25M`, and `Run 06: M1-DRGRPO-QWEN25M-S42` trained, evaluated across all 11 benchmarks + 5 `Pass@16` curves, uploaded to Hugging Face, and audited in Red-Team Audit #3; launching **Stage C `Run 07: M2-DAPO-QWEN25M-S42`** next). All tables, confidence intervals, figures, X/Twitter & NeurIPS poster diagrams, and side-by-side concrete model outputs below are auto-populated by `uv run math-rlvr build-reports`.
 
 <!-- AUTO_HIGHLIGHTS_START -->
-- **Preregistration locked before any runs:** [reports/preregistration.md](reports/preregistration.md)
-- **Literature & SoTA Reviews:** [reports/literature-review.md](reports/literature-review.md) | [reports/state-of-the-art-review.md](reports/state-of-the-art-review.md)
-- **Red-Team Audit Trail:** [reports/reviews/review-01-preregistration.md](reports/reviews/review-01-preregistration.md)
-- **Live Progress Tracker:** [reports/progress.md](reports/progress.md)
+- **Key Positive Result (`M1 Dr. GRPO` vs. Untrained Base, Format-Deconfounded):** On contamination-free `GSM-Symbolic (main)` ($N=150$), `M1` (`1,920` rollouts on RTX 5070 8 GB) jumped **`+11.33 pp`** (`62.7% → 74.0%`, 95% CI `[+3.98, +19.33]`, exact McNemar $p = 0.0076$), with directional gains on `AMC23` (`27.5% → 42.5%` greedy, `75.0% → 85.0%` `Pass@16`), `GSM-Symbolic (p2)` (`+6.7 pp`), `GSM-Plus` (`+5.3 pp`), `GSM8K` (`+4.7 pp`), and `AIME24/25` `Avg@16` (`2×`).
+- **Key Methodological & Negative Results (Red-Team Audit #3):**
+  1. **Format-Extraction Confounder (`+5` to `+38 pp`):** Strict `\boxed{}` evaluation falsely inflated `M1`'s `procmath_counterfactual` delta to `+33.3 pp` when true format-deconfounded accuracy actually **declined `-4.67 pp`** (`92.7% → 88.0%`) because `Base` wrote correct prose answers without `\boxed{}`. Both deconfounded lenient and strict-box scores are now reported side by side.
+  2. **Zero-KL `Pass@16` Narrowing & Truncation (H3 Preview):** Under `beta=0`, `M1` narrowed `MATH-500 Pass@16` by **`-6.2 pp`** (`93.8% → 87.5%`, matching Yue et al.) and raised `AIME24/25` truncation (`20/30% → 43/47%`), directly motivating `M2 (DAPO)` and `A3 (KL=0.04)`.
+  3. **H1 Still Pending Stage D Controls:** Spurious controls `C1 (random0.5)` and `C2 (box_only_format)` have not run yet; H1 remains strictly hedged until those causal comparisons finish.
+- **Preregistration & Literature:** [reports/preregistration.md](reports/preregistration.md) | [reports/literature-review.md](reports/literature-review.md) | [reports/state-of-the-art-review.md](reports/state-of-the-art-review.md)
+- **Red-Team Audit Trail:** [Review #1](reports/reviews/review-01-preregistration.md) | [Review #2](reports/reviews/review-02-code-and-smoke-audit.md) | [Review #3 (`M1` Results)](reports/reviews/review-03-m1-results.md)
+- **Published Models (HF Collection):** [BurnyCoder/math-rlvr-m1-drgrpo-qwen25m-s42](https://huggingface.co/BurnyCoder/math-rlvr-m1-drgrpo-qwen25m-s42) | [Live Progress Tracker](reports/progress.md)
 <!-- AUTO_HIGHLIGHTS_END -->
 
 ---
@@ -83,7 +87,8 @@ flowchart LR
 <!-- AUTO_RESULTS_TABLE_START -->
 | Run ID | Stage | Backbone | Method / Reward | Seed | ProcMath-OOD Pass@1 | GSM-Sym Pass@1 | GSM8K Pass@1 | MATH-500 Pass@1 | MATH-500 Pass@16 | Avg Tokens |
 | :--- | :-: | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| `EVAL-BASE-QWEN25M` | A | `Qwen/Qwen2.5-Math-1.5B` | `none` / `none` | 42 | 65.3% [57.3, 72.7] | 46.0% [38.0, 54.0] | 68.7% [61.3, 76.0] | 57.3% [49.3, 65.3] | 93.8% | 369 |
+| `EVAL-BASE-QWEN25M` | A | `Qwen/Qwen2.5-Math-1.5B` | `none` / `none` | 42 | 65.3% [57.3, 72.7] | 62.7% [54.7, 70.0] | 76.7% [70.0, 83.3] | 60.7% [52.7, 68.0] | 93.8% | 369 |
+| `M1-DRGRPO-QWEN25M-S42` | B | `Qwen/Qwen2.5-Math-1.5B` | `dr_grpo` / `true_math` | 42 | 67.3% [60.0, 74.7] | 74.0% [66.7, 80.7] | 81.3% [74.7, 87.3] | 63.3% [55.3, 70.7] | 87.5% | 480 |
 <!-- AUTO_RESULTS_TABLE_END -->
 
 ---
@@ -91,27 +96,30 @@ flowchart LR
 ## Concrete Model Outputs vs. Ground Truth (Side-by-Side)
 
 <!-- AUTO_EXAMPLES_START -->
-### Example: `procmath_ood` (`randcalc_ood_93000_0`)
+### Example: `procmath_ood` (`randcalc_ood_93000_13`)
 **Problem:** Compute the exact value of the following expression and write your final answer as an integer or simplified fraction inside \boxed{}:
-$$34 \times \frac{6}{4} + 5 - (\frac{4}{4} - 37)$$
+$$30 + \frac{3}{(\frac{(23 + \frac{11}{9})}{31})}$$
 
-**Ground Truth:** `92`
+**Ground Truth:** `\frac{7377}{218}`
 
-- **`EVAL-BASE-QWEN25M`** (CORRECT, extracted `92`): First, let's simplify the expression step by step:  1. Simplify the fractions: $$34 \times \frac{6}{4} + 5 - (\frac{4}{4} - 37)$$ $$= 34 \times \frac{3}{2} + 5 - (1 - 37)$$  2. Perform the multiplication: $$= 51 + 5 - (1 - 37)$$  3. Simplify the expression inside the parentheses: $$= 51 + 5 - (-36)$$  4. Perform the ad...
+- **`EVAL-BASE-QWEN25M`** (WRONG, extracted `\frac{153}{218}`): $$30 + \frac{3}{(\frac{(23 + \frac{11}{9})}{31})}$$ First, simplify the denominator: $$30 + \frac{3}{(\frac{23 + \frac{11}{9}}{31})}$$ $$30 + \frac{3}{(\frac{207 + 11}{279})}$$ $$30 + \frac{3}{(\frac{218}{279})}$$ Now, simplify the fraction: $$30 + \frac{3 \times 279}{218}$$ $$30 + \frac{837}{218}$$ To combine the term...
+- **`M1-DRGRPO-QWEN25M-S42`** (CORRECT, extracted `\frac{7377}{218}`): $$30 + \frac{3}{(\frac{(23 + \frac{11}{9})}{31})}$$ First, simplify the denominator: $$30 + \frac{3}{(\frac{23 + \frac{11}{9}}{31})}$$ $$30 + \frac{3}{(\frac{207 + 11}{279})}$$ $$30 + \frac{3}{(\frac{218}{279})}$$ Now, simplify the fraction: $$30 + \frac{3 \times 279}{218}$$ $$30 + \frac{837}{218}$$ To combine the term...
 
-### Example: `math500` (`test/algebra/1031.json`)
-**Problem:** What is the smallest real number $x$ in the domain of the function $$g(x) = \sqrt{(x-3)^2-(x-8)^2}~?$$
+### Example: `math500` (`test/algebra/1072.json`)
+**Problem:** Consider the geometric sequence $\frac{125}{9}, \frac{25}{3}, 5, 3, \ldots$. What is the eighth term of the sequence? Express your answer as a common fraction.
 
-**Ground Truth:** `\frac{11}{2}`
+**Ground Truth:** `\frac{243}{625}`
 
-- **`EVAL-BASE-QWEN25M`** (CORRECT, extracted `5.5`): To find the smallest real number $x$ in the domain of the function $g(x) = \sqrt{(x-3)^2-(x-8)^2}$, we need to ensure that the expression under the square root is non-negative, as the square root of a negative number is not real. Let's simplify the expression under the square root:  \[ (x-3)^2-(x-8)^2 = (x^2 - 6x + 9) ...
+- **`EVAL-BASE-QWEN25M`** (CORRECT, extracted `\frac{2187}{5625}`): The common ratio of the geometric sequence is $\frac{3}{5}$. To find the eighth term, we can use the formula for the nth term of a geometric sequence, which is $a_n = a_1 \cdot r^{n-1}$, where $a_1$ is the first term, $r$ is the common ratio, and $n$ is the term number.  In this case, $a_1 = \frac{125}{9}$, $r = \frac{...
+- **`M1-DRGRPO-QWEN25M-S42`** (WRONG, extracted `\frac{7}{18}`): To find the eighth term of the geometric sequence, we first need to determine the common ratio, $r$. The common ratio is found by dividing any term by the preceding term. For example, $\frac{25/3}{125/9} = \frac{25}{3} \cdot \frac{9}{125} = \frac{3}{5}$. Therefore, the common ratio $r = \frac{3}{5}$.  The formula for t...
 
-### Example: `gsm_symbolic_main` (`gsm_symbolic_main_0_26`)
-**Problem:** Liam saw a 440-foot whale with 8 66-inch remoras attached to it. What percentage of the whale's body length is the combined length of the remoras?
+### Example: `gsm_symbolic_main` (`gsm_symbolic_main_11_34`)
+**Problem:** Santiago wants to make different sized ice cubes with 344 ounces of water. He can make giant cubes that use 13 ounces per cube, medium cubes that use 11 ounces, and small cubes that use 2/5 of ounce. If he makes 8 giant cubes, 15 small cubes, and 14 medium cubes, how many ounces of water does he have left?
 
-**Ground Truth:** `10`
+**Ground Truth:** `80`
 
-- **`EVAL-BASE-QWEN25M`** (WRONG, extracted `10% of the whale's body length`): To find the percentage of the whale's body length that the remoras occupy, we first need to convert the length of the remoras from inches to feet. Since there are 12 inches in a foot, the length of one remora is 66 inches / 12 inches/foot = 5.5 feet. With 8 remoras, the total length of the remoras is 8 * 5.5 feet = 44 ...
+- **`EVAL-BASE-QWEN25M`** (WRONG, extracted `69.4`): To find out how many ounces of water Santiago has left, we need to calculate the total amount of water used for each type of cube and then subtract that from the initial 344 ounces.  First, calculate the total water used for giant cubes: 8 cubes * 13 ounces/cube = 104 ounces. Next, calculate the total water used for sm...
+- **`M1-DRGRPO-QWEN25M-S42`** (CORRECT, extracted `80`): To determine how many ounces of water Santiago has left after making the ice cubes, we need to follow these steps:  1. Calculate the total amount of water used for the giant cubes. 2. Calculate the total amount of water used for the medium cubes. 3. Calculate the total amount of water used for the small cubes. 4. Sum t...
 
 <!-- AUTO_EXAMPLES_END -->
 

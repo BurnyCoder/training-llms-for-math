@@ -70,5 +70,21 @@
     - *Root Cause:* In `transformers 5.27`, `GenerationConfig().use_cache` defaults to `None`, falling back to `model.config.use_cache` which is `False` during training for gradient checkpointing — silently running quadratic $O(L^2)$ attention without KV caching on every rollout token!
     - *Fix:* Passed `generation_kwargs={"use_cache": True}` to `GRPOConfig` in `rlvr_trainer.py` and `"use_cache": True` in `tir_trainer.py`, keeping `model.config.use_cache=False` for gradient checkpointing while restoring full $O(L)$ KV caching during rollouts.
 
+---
+
+## Stage B Learnings: `Run 06 (M1-DRGRPO-QWEN25M-S42)` & Red-Team Audit #3 (`PR #11–#12`)
+
+15. **LoRA Merging for Evaluation & Multi-Iter Plotting (`PR #11`):**
+    - *Fixes:* (a) Passing `merge_adapter=True` in `evaluator.py` eliminates 196 extra LoRA kernel launches per decoded token (~2× faster eval with exact equivalence); (b) resolved HF token fallback (`~/.cache/huggingface/token`) when `HF_HOME` points to `D:\AI\shared\huggingface`; (c) fixed `plot_training_dynamics` so odd-step TRL `num_iterations=2` logs plot cleanly with a 10-step rolling mean rather than breaking on even-step `NaN`s.
+
+16. **Red-Team Audit #3 — Format-Extraction Bias Discovery (`+5` to `+38 pp` Trap!):**
+    - *Discovery:* Inspecting raw `Base` `format_no_answer` & `wrong_unboxed` rows exposed that `55/55` of `Base`'s unboxed failures on `procmath_counterfactual` actually solved the problem in clean prose (`"Therefore, Nadia packed a total of 171 glass vials."`), and unit strings (`"80 crackers"`) or pure-English tails (`"already in its simplest form"`) caused false negatives! Strict `\boxed{}` grading turned a real `-4.67 pp` regression (`92.7% -> 88.0%`) into a fake `+33.3 pp` win!
+    - *Fix:* Upgraded eval-only `extract_final_answer_text(..., allow_fallback=True)` in `math_grader.py` (prose-unit stripping, pure-English rejection, negative-fraction sign preservation, final-line fallback — matching `Qwen2.5-Math` & `lm-eval-harness`) while keeping `require_box=True` RLVR rewards strictly unchanged. Re-graded `Run 01` and `Run 06` identically; base `GSM8K` (`76.7%`) now matches Qwen's published `76.8%` within `0.1 pp`!
+
+17. **First Empirical RLVR Findings (`M1` vs. `Base`, Deconfounded):**
+    - *Genuine positive signal:* `GSM-Symbolic (main)` **`+11.33 pp`** (`62.7% -> 74.0%`, $p=0.0076$, 95% CI `[+3.98, +19.33]`), `AMC23` `+15.0 pp` greedy / `+8.1 pp` `Avg@16` / `+10.0 pp` `Pass@16`, `GSM-Symbolic (p2)` `+6.7 pp`, `GSM-Plus` `+5.3 pp`, `GSM8K` `+4.7 pp`, `AIME24/25` `Avg@16` `2×`.
+    - *Honest negative / trade-off signals:* `procmath_counterfactual` `-4.67 pp`, `MATH-500 Pass@16` narrowed `-6.2 pp` (`93.8% -> 87.5%` under `beta=0`, replicating Yue et al.), `AIME24/25` truncation jumped to `43–47%`, and `polynomial_multiplication` dropped `-13.6 pp` — directly motivating **`Run 07 (M2-DAPO)`**, **`Stage D (C1/C2)`**, **`A3 (KL=0.04)`**, and **Track 3 `TIR-Dr. GRPO`**!
+
+
 
 

@@ -95,8 +95,32 @@ def extract_final_answer_text(completion: str, allow_fallback: bool = True) -> t
         return completion.split("####")[-1].strip(), False, 0
 
     # Lenient evaluation-only fallback (NEVER enabled when require_box=True during RLVR):
-    # extracts a clear final numeric/symbolic clause like "Therefore, the GCD ... is 3."
-    # so untrained base models are not unfairly penalized solely for omitting \boxed{}.
+    # Matches Qwen2.5-Math/evaluation/parser.py & lm-evaluation-harness flexible-extract so
+    # untrained base models that solve a problem in clean prose ("Therefore, Nadia packed a
+    # total of 171 glass vials." or "... is 80 crackers.") are not falsely scored 0 solely
+    # for omitting \boxed{} (caught during Red-Team Audit #3).
+    num_or_frac_re = re.compile(
+        r"(?:-?\\frac\{[^{}]+\}\{[^{}]+\}|-?\$?\d{1,3}(?:,\d{3})+(?:\.\d+)?(?:/\d+)?|-?\$?\d+(?:\.\d+)?(?:/\d+)?)"
+    )
+
+    def _strip_prose_units(raw_cand: str) -> str:
+        c = raw_cand.strip().strip("$").strip()
+        # Keep pure symbolic/LaTeX expressions intact (strip LaTeX commands before testing for English words).
+        if re.search(r"\\(?:sqrt|pi|infty|cdot|times)|[\^]", c):
+            return c
+        non_latex = re.sub(r"\\[A-Za-z]+", "", c)
+        # Strip trailing English words/units after a numeric/fraction answer ("80 crackers" -> "80").
+        # Reject pure-English non-math phrases ("already in its simplest form") so fallback keeps scanning.
+        if re.search(r"[A-Za-z]{2,}", non_latex):
+            found = num_or_frac_re.findall(c)
+            if not found:
+                return ""
+            # For "-\frac{1885}{3} or -628\frac{1}{3}", prefer the first clean fraction; else last number.
+            if " or " in non_latex.lower():
+                return found[0].lstrip("$").replace(",", "")
+            return found[-1].lstrip("$").replace(",", "")
+        return c
+
     tail_patterns = (
         r"(?:final answer|answer|result|value|gcd|lcm|sum|product|total)\s+(?:of\s+[^.\n]{0,40}?\s+)?(?:is|=|:)\s*([^\n.,;!?]+)",
         r"(?:therefore|thus|hence|so),?[^.\n]{0,60}?\s(?:is|=)\s*([^\n.,;!?]+)",
@@ -104,7 +128,17 @@ def extract_final_answer_text(completion: str, allow_fallback: bool = True) -> t
     for pat in tail_patterns:
         matches = re.findall(pat, completion, flags=re.IGNORECASE)
         if matches:
-            cand = matches[-1].strip().strip("$").strip()
+            cand = _strip_prose_units(matches[-1])
+            if cand and len(cand) <= 80:
+                return cand, False, 0
+
+    # Final-line numeric/fraction fallback for unboxed prose conclusions without "is/="
+    # (e.g., "Therefore, Nadia packed a total of 171 glass vials.").
+    lines = [ln.strip() for ln in completion.strip().splitlines() if ln.strip()]
+    for tail_line in reversed(lines[-2:]):
+        found = num_or_frac_re.findall(tail_line)
+        if found:
+            cand = found[-1].lstrip("$").replace(",", "")
             if cand and len(cand) <= 80:
                 return cand, False, 0
 
