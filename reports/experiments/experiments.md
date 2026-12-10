@@ -36,6 +36,7 @@ Every row in the table below represents one controlled scientific test of how to
 | :--- | :-: | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | `EVAL-BASE-QWEN25M` | A | `Qwen/Qwen2.5-Math-1.5B` | `none` / `none` | 42 | 65.3% [57.3, 72.7] | 62.7% [54.7, 70.0] | 76.7% [70.0, 83.3] | 60.7% [52.7, 68.0] | 93.8% | 369 |
 | `M1-DRGRPO-QWEN25M-S42` | B | `Qwen/Qwen2.5-Math-1.5B` | `dr_grpo` / `true_math` | 42 | 67.3% [60.0, 74.7] | 74.0% [66.7, 80.7] | 81.3% [74.7, 87.3] | 63.3% [55.3, 70.7] | 87.5% | 480 |
+| `M2-DAPO-QWEN25M-S42` | C | `Qwen/Qwen2.5-Math-1.5B` | `dapo` / `true_math` | 42 | 68.0% [60.0, 75.3] | 68.7% [61.3, 76.0] | 84.0% [78.0, 89.3] | 64.0% [56.7, 71.3] | 90.6% | 448 |
 <!-- AUTO_RESULTS_TABLE_END -->
 
 ---

@@ -1,6 +1,6 @@
 # Executive Scientific Summary
 
-**Completed Runs:** 3 / 38 (2 fully evaluated, 0 actively training)
+**Completed Runs:** 3 / 38 (3 fully evaluated, 0 actively training)
 
 ## Quantitative Comparison Table (95% Bootstrap CIs, Format-Deconfounded)
 
@@ -8,6 +8,7 @@
 | :--- | :-: | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | `EVAL-BASE-QWEN25M` | A | `Qwen/Qwen2.5-Math-1.5B` | `none` / `none` | 42 | 65.3% [57.3, 72.7] | 62.7% [54.7, 70.0] | 76.7% [70.0, 83.3] | 60.7% [52.7, 68.0] | 93.8% | 369 |
 | `M1-DRGRPO-QWEN25M-S42` | B | `Qwen/Qwen2.5-Math-1.5B` | `dr_grpo` / `true_math` | 42 | 67.3% [60.0, 74.7] | 74.0% [66.7, 80.7] | 81.3% [74.7, 87.3] | 63.3% [55.3, 70.7] | 87.5% | 480 |
+| `M2-DAPO-QWEN25M-S42` | C | `Qwen/Qwen2.5-Math-1.5B` | `dapo` / `true_math` | 42 | 68.0% [60.0, 75.3] | 68.7% [61.3, 76.0] | 84.0% [78.0, 89.3] | 64.0% [56.7, 71.3] | 90.6% | 448 |
 
 ## Format-Extraction Bias Audit (Red-Team Audit #3: Deconfounded vs. Strict `\boxed{}`)
 
@@ -29,6 +30,13 @@ Comparing format-deconfounded lenient grading against strict `\boxed{}` grading 
 | `M1-DRGRPO-QWEN25M-S42` | `gsm8k` | 81.3% | 81.3% | +0.0 pp | 1.3% | 319 |
 | `M1-DRGRPO-QWEN25M-S42` | `math500` | 63.3% | 63.3% | +0.0 pp | 14.0% | 580 |
 | `M1-DRGRPO-QWEN25M-S42` | `amc23` | 42.5% | 37.5% | +5.0 pp | 27.5% | 720 |
+| `M2-DAPO-QWEN25M-S42` | `procmath_counterfactual` | 92.7% | 92.0% | +0.7 pp | 3.3% | 295 |
+| `M2-DAPO-QWEN25M-S42` | `procmath_ood` | 68.0% | 57.3% | +10.7 pp | 2.0% | 292 |
+| `M2-DAPO-QWEN25M-S42` | `gsm_symbolic_main` | 68.7% | 66.7% | +2.0 pp | 0.7% | 291 |
+| `M2-DAPO-QWEN25M-S42` | `gsm_plus_solvable` | 74.7% | 73.3% | +1.3 pp | 0.0% | 328 |
+| `M2-DAPO-QWEN25M-S42` | `gsm8k` | 84.0% | 84.0% | +0.0 pp | 0.0% | 298 |
+| `M2-DAPO-QWEN25M-S42` | `math500` | 64.0% | 63.3% | +0.7 pp | 10.0% | 530 |
+| `M2-DAPO-QWEN25M-S42` | `amc23` | 45.0% | 32.5% | +12.5 pp | 22.5% | 666 |
 
 ## Live Execution Status & Diff vs. Reference
 
@@ -41,7 +49,7 @@ Comparing format-deconfounded lenient grading against strict `\boxed{}` grading 
 | 04 | `EVAL-BASE-LLAMA32` | A | **PLANNED** | `unsloth/Llama-3.2-1B-Instruct` | Untrained non-Qwen cross-family Llama-3.2-1B-Instruct baseline | H4 |
 | 05 | `EVAL-BASE-QWEN25M-TIR` | A | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Zero-shot Tool-Integrated control (Python/SymPy sandbox, no RL) | H5 |
 | 06 | `M1-DRGRPO-QWEN25M-S42` | B | **DONE** | `Qwen/Qwen2.5-Math-1.5B` | Reference Main Method: Dr. GRPO (loss_type=dr_grpo, scale_rewards=none, beta=0) | H1, H2, H3 |
-| 07 | `M2-DAPO-QWEN25M-S42` | C | **EVALUATING** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: DAPO (token-mean, Clip-Higher 0.28, overlong mask+shaping, filter_groups, matched rollouts) | H2 |
+| 07 | `M2-DAPO-QWEN25M-S42` | C | **EVALUATING** (11/11 greedy + MATH-500 Pass@16 done; Tier C Pass@16 finishing) | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: DAPO (token-mean, Clip-Higher 0.28, overlong mask+shaping, filter_groups, matched rollouts) | H2 |
 | 08 | `M3-DRGRPO-QWEN3-S42` | C | **PLANNED** | `Qwen/Qwen3-1.7B` | Diff vs M1: Qwen3-1.7B backbone (enable_thinking=False, 1024 budget) | H4 |
 | 09 | `M4-DRGRPO-LLAMA32-S42` | C | **PLANNED** | `unsloth/Llama-3.2-1B-Instruct` | Diff vs M1: Non-Qwen cross-family Llama-3.2-1B-Instruct backbone | H4 |
 | 10 | `C1-RAND05-QWEN25M-S42` | D | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: Spurious random0.5 Bernoulli(0.5) reward (clipping active, num_iterations=2) | H1 |

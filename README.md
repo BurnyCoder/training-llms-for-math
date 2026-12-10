@@ -24,17 +24,20 @@
 
 ## Status & Highlights (Auto-Updated From `results/`)
 
-> **Current Stage:** Stage B **12-Hour Milestone Complete** (`3 / 38` runs done: `Run 00` smoke check, `Run 01: EVAL-BASE-QWEN25M`, and `Run 06: M1-DRGRPO-QWEN25M-S42` trained, evaluated across all 11 benchmarks + 5 `Pass@16` curves, uploaded to Hugging Face, and audited in Red-Team Audit #3; launching **Stage C `Run 07: M2-DAPO-QWEN25M-S42`** next). All tables, confidence intervals, figures, X/Twitter & NeurIPS poster diagrams, and side-by-side concrete model outputs below are auto-populated by `uv run math-rlvr build-reports`.
+> **Current Stage:** **Stage B Complete + Stage C `Run 07 (M2-DAPO)` Trained & Finishing Final `Pass@16`** (`3 / 38` fully completed + `M2-DAPO` trained, uploaded to HF, 11/11 greedy & `MATH-500 Pass@16` complete). All tables, confidence intervals, figures, X/Twitter & NeurIPS poster diagrams, and side-by-side concrete model outputs below are auto-populated by `uv run math-rlvr build-reports`.
 
 <!-- AUTO_HIGHLIGHTS_START -->
-- **Key Positive Result (`M1 Dr. GRPO` vs. Untrained Base, Format-Deconfounded):** On contamination-free `GSM-Symbolic (main)` ($N=150$), `M1` (`1,920` rollouts on RTX 5070 8 GB) jumped **`+11.33 pp`** (`62.7% → 74.0%`, 95% CI `[+3.98, +19.33]`, exact McNemar $p = 0.0076$), with directional gains on `AMC23` (`27.5% → 42.5%` greedy, `75.0% → 85.0%` `Pass@16`), `GSM-Symbolic (p2)` (`+6.7 pp`), `GSM-Plus` (`+5.3 pp`), `GSM8K` (`+4.7 pp`), and `AIME24/25` `Avg@16` (`2×`).
-- **Key Methodological & Negative Results (Red-Team Audit #3):**
-  1. **Format-Extraction Confounder (`+5` to `+38 pp`):** Strict `\boxed{}` evaluation falsely inflated `M1`'s `procmath_counterfactual` delta to `+33.3 pp` when true format-deconfounded accuracy actually **declined `-4.67 pp`** (`92.7% → 88.0%`) because `Base` wrote correct prose answers without `\boxed{}`. Both deconfounded lenient and strict-box scores are now reported side by side.
-  2. **Zero-KL `Pass@16` Narrowing & Truncation (H3 Preview):** Under `beta=0`, `M1` narrowed `MATH-500 Pass@16` by **`-6.2 pp`** (`93.8% → 87.5%`, matching Yue et al.) and raised `AIME24/25` truncation (`20/30% → 43/47%`), directly motivating `M2 (DAPO)` and `A3 (KL=0.04)`.
-  3. **H1 Still Pending Stage D Controls:** Spurious controls `C1 (random0.5)` and `C2 (box_only_format)` have not run yet; H1 remains strictly hedged until those causal comparisons finish.
+- **Headline Positive Result (`M2 DAPO` vs. `M1 Dr. GRPO` vs. Untrained Base at Exact `1,920` Matched Rollouts):**
+  - **`M2 (DAPO)`** (`Clip-Higher 0.28`, truncated-completion masking, soft overlong shaping, `filter_groups`) improved on **`10 / 11` benchmarks with ZERO regressions** and **beat or tied `M1` on `9 / 11` greedy benchmarks while writing shorter responses on all 11**: `GSM8K` **`84.0%`** (`+7.3 pp` vs. Base, `+2.7 pp` vs. `M1`, `0.0%` truncation), `GSM-Plus` **`74.7%`** (`+9.3 pp` vs. Base, `+4.0 pp` vs. `M1`), `AMC23` **`45.0%`** (`+17.5 pp`), `MATH-500` **`64.0%`**, first greedy **`AIME25` solve (`3.3%`)**, **`AIME24` truncation halved** (`43.3% → 23.3%`), `60k` fewer training tokens (`930k` vs. `990k`), `+0.101` higher final entropy (`0.323` vs. `0.222`), and higher `MATH-500 Pass@1` (`59.4%` vs. `57.8%`) & `Pass@16` (`90.6%` vs. `87.5%`)!
+  - **`M1 (Dr. GRPO)`** still leads on contamination-free `GSM-Symbolic (main)` (**`74.0%`** vs. Base `62.7%`, `+11.33 pp`, exact McNemar $p = 0.0076$, vs. `M2`'s `68.7%`).
+- **Key Methodological & Negative Results (Red-Team Audit #3 — Openly Reported):**
+  1. **Format-Extraction Confounder (`+5` to `+38 pp`):** Strict `\boxed{}` evaluation falsely inflated `M1`'s `procmath_counterfactual` delta to `+33.3 pp` when true format-deconfounded accuracy actually **declined `-4.67 pp`** (`92.7% → 88.0%`) because `Base` wrote correct prose answers without `\boxed{}`. (Notably, **`M2-DAPO` erased that regression**, restoring `92.7%`!)
+  2. **Zero-KL `Pass@16` Ceiling Still Below Base on `MATH-500` (H3 Preview):** Both `M1` (`87.5%`, `-6.2 pp`) and `M2` (`90.6%`, `-3.1 pp`) sit below untrained Base's `93.8%` `MATH-500 Pass@16` (replicating Yue et al. — though `M2`'s Clip-Higher cut the narrowing in half!).
+  3. **AIME25 Truncation & Hallucinated Python Blocks:** Both pure-text models truncate at `46.7%` on `AIME25` and fabricate ` ```output ` blocks without an interpreter, motivating Track 3 (`TIR-Dr. GRPO`).
+  4. **H1 Still Pending Stage D Controls:** Spurious controls `C1 (random0.5)` and `C2 (box_only_format)` have not run yet; H1 remains strictly hedged until those causal comparisons finish.
 - **Preregistration & Literature:** [reports/preregistration.md](reports/preregistration.md) | [reports/literature-review.md](reports/literature-review.md) | [reports/state-of-the-art-review.md](reports/state-of-the-art-review.md)
 - **Red-Team Audit Trail:** [Review #1](reports/reviews/review-01-preregistration.md) | [Review #2](reports/reviews/review-02-code-and-smoke-audit.md) | [Review #3 (`M1` Results)](reports/reviews/review-03-m1-results.md)
-- **Published Models (HF Collection):** [BurnyCoder/math-rlvr-m1-drgrpo-qwen25m-s42](https://huggingface.co/BurnyCoder/math-rlvr-m1-drgrpo-qwen25m-s42) | [Live Progress Tracker](reports/progress.md)
+- **Published Models (HF Collection):** [`M1 Dr. GRPO`](https://huggingface.co/BurnyCoder/math-rlvr-m1-drgrpo-qwen25m-s42) | [`M2 DAPO`](https://huggingface.co/BurnyCoder/math-rlvr-m2-dapo-qwen25m-s42) | [Live Progress Tracker](reports/progress.md)
 <!-- AUTO_HIGHLIGHTS_END -->
 
 ---
@@ -89,6 +92,7 @@ flowchart LR
 | :--- | :-: | :--- | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | `EVAL-BASE-QWEN25M` | A | `Qwen/Qwen2.5-Math-1.5B` | `none` / `none` | 42 | 65.3% [57.3, 72.7] | 62.7% [54.7, 70.0] | 76.7% [70.0, 83.3] | 60.7% [52.7, 68.0] | 93.8% | 369 |
 | `M1-DRGRPO-QWEN25M-S42` | B | `Qwen/Qwen2.5-Math-1.5B` | `dr_grpo` / `true_math` | 42 | 67.3% [60.0, 74.7] | 74.0% [66.7, 80.7] | 81.3% [74.7, 87.3] | 63.3% [55.3, 70.7] | 87.5% | 480 |
+| `M2-DAPO-QWEN25M-S42` | C | `Qwen/Qwen2.5-Math-1.5B` | `dapo` / `true_math` | 42 | 68.0% [60.0, 75.3] | 68.7% [61.3, 76.0] | 84.0% [78.0, 89.3] | 64.0% [56.7, 71.3] | 90.6% | 448 |
 <!-- AUTO_RESULTS_TABLE_END -->
 
 ---
@@ -96,14 +100,15 @@ flowchart LR
 ## Concrete Model Outputs vs. Ground Truth (Side-by-Side)
 
 <!-- AUTO_EXAMPLES_START -->
-### Example: `procmath_ood` (`randcalc_ood_93000_13`)
+### Example: `procmath_ood` (`randcalc_ood_93000_1`)
 **Problem:** Compute the exact value of the following expression and write your final answer as an integer or simplified fraction inside \boxed{}:
-$$30 + \frac{3}{(\frac{(23 + \frac{11}{9})}{31})}$$
+$$((27 \times (\frac{5}{4} + 15 \times \frac{5}{5})) \times 13) \times 32$$
 
-**Ground Truth:** `\frac{7377}{218}`
+**Ground Truth:** `182520`
 
-- **`EVAL-BASE-QWEN25M`** (WRONG, extracted `\frac{153}{218}`): $$30 + \frac{3}{(\frac{(23 + \frac{11}{9})}{31})}$$ First, simplify the denominator: $$30 + \frac{3}{(\frac{23 + \frac{11}{9}}{31})}$$ $$30 + \frac{3}{(\frac{207 + 11}{279})}$$ $$30 + \frac{3}{(\frac{218}{279})}$$ Now, simplify the fraction: $$30 + \frac{3 \times 279}{218}$$ $$30 + \frac{837}{218}$$ To combine the term...
-- **`M1-DRGRPO-QWEN25M-S42`** (CORRECT, extracted `\frac{7377}{218}`): $$30 + \frac{3}{(\frac{(23 + \frac{11}{9})}{31})}$$ First, simplify the denominator: $$30 + \frac{3}{(\frac{23 + \frac{11}{9}}{31})}$$ $$30 + \frac{3}{(\frac{207 + 11}{279})}$$ $$30 + \frac{3}{(\frac{218}{279})}$$ Now, simplify the fraction: $$30 + \frac{3 \times 279}{218}$$ $$30 + \frac{837}{218}$$ To combine the term...
+- **`EVAL-BASE-QWEN25M`** (WRONG, extracted `182340`): $$((27 \times (\frac{5}{4} + 15 \times \frac{5}{5})) \times 13) \times 32$$ First, simplify the expression inside the parentheses: $$= (27 \times (\frac{5}{4} + 15)) \times 13) \times 32$$ $$= (27 \times (\frac{5}{4} + \frac{60}{4})) \times 13) \times 32$$ $$= (27 \times \frac{65}{4}) \times 13) \times 32$$ $$= \frac{1...
+- **`M1-DRGRPO-QWEN25M-S42`** (WRONG, extracted `181720`): $$((27 \times (\frac{5}{4} + 15 \times \frac{5}{5})) \times 13) \times 32$$ First, simplify the expression inside the parentheses: $$= (27 \times (\frac{5}{4} + 15)) \times 13) \times 32$$ $$= (27 \times (\frac{5}{4} + \frac{60}{4})) \times 13) \times 32$$ $$= (27 \times \frac{65}{4}) \times 13) \times 32$$ $$= \frac{1...
+- **`M2-DAPO-QWEN25M-S42`** (CORRECT, extracted `182520`): First, let's simplify the expression inside the parentheses: $$\frac{5}{4} + 15 \times \frac{5}{5} = \frac{5}{4} + 15 \times 1 = \frac{5}{4} + 15 = \frac{5}{4} + \frac{60}{4} = \frac{65}{4}$$  Next, we multiply the result by 27: $$27 \times \frac{65}{4} = \frac{1755}{4}$$  Then, we multiply the result by 13: $$\frac{17...
 
 ### Example: `math500` (`test/algebra/1072.json`)
 **Problem:** Consider the geometric sequence $\frac{125}{9}, \frac{25}{3}, 5, 3, \ldots$. What is the eighth term of the sequence? Express your answer as a common fraction.
@@ -112,6 +117,7 @@ $$30 + \frac{3}{(\frac{(23 + \frac{11}{9})}{31})}$$
 
 - **`EVAL-BASE-QWEN25M`** (CORRECT, extracted `\frac{2187}{5625}`): The common ratio of the geometric sequence is $\frac{3}{5}$. To find the eighth term, we can use the formula for the nth term of a geometric sequence, which is $a_n = a_1 \cdot r^{n-1}$, where $a_1$ is the first term, $r$ is the common ratio, and $n$ is the term number.  In this case, $a_1 = \frac{125}{9}$, $r = \frac{...
 - **`M1-DRGRPO-QWEN25M-S42`** (WRONG, extracted `\frac{7}{18}`): To find the eighth term of the geometric sequence, we first need to determine the common ratio, $r$. The common ratio is found by dividing any term by the preceding term. For example, $\frac{25/3}{125/9} = \frac{25}{3} \cdot \frac{9}{125} = \frac{3}{5}$. Therefore, the common ratio $r = \frac{3}{5}$.  The formula for t...
+- **`M2-DAPO-QWEN25M-S42`** (WRONG, extracted `\frac{108}{25}`): To find the eighth term of the geometric sequence, we first need to determine the common ratio, $r$. We can find $r$ by dividing any term by the preceding term. For example, dividing the second term by the first term gives us $r = \frac{25/3}{125/9} = \frac{25}{3} \cdot \frac{9}{125} = \frac{3}{5}$. Now, to find the ei...
 
 ### Example: `gsm_symbolic_main` (`gsm_symbolic_main_11_34`)
 **Problem:** Santiago wants to make different sized ice cubes with 344 ounces of water. He can make giant cubes that use 13 ounces per cube, medium cubes that use 11 ounces, and small cubes that use 2/5 of ounce. If he makes 8 giant cubes, 15 small cubes, and 14 medium cubes, how many ounces of water does he have left?
@@ -120,6 +126,7 @@ $$30 + \frac{3}{(\frac{(23 + \frac{11}{9})}{31})}$$
 
 - **`EVAL-BASE-QWEN25M`** (WRONG, extracted `69.4`): To find out how many ounces of water Santiago has left, we need to calculate the total amount of water used for each type of cube and then subtract that from the initial 344 ounces.  First, calculate the total water used for giant cubes: 8 cubes * 13 ounces/cube = 104 ounces. Next, calculate the total water used for sm...
 - **`M1-DRGRPO-QWEN25M-S42`** (CORRECT, extracted `80`): To determine how many ounces of water Santiago has left after making the ice cubes, we need to follow these steps:  1. Calculate the total amount of water used for the giant cubes. 2. Calculate the total amount of water used for the medium cubes. 3. Calculate the total amount of water used for the small cubes. 4. Sum t...
+- **`M2-DAPO-QWEN25M-S42`** (CORRECT, extracted `80`): To determine how many ounces of water Santiago has left after making the ice cubes, we need to follow these steps:  1. Calculate the total amount of water used for the giant cubes. 2. Calculate the total amount of water used for the medium cubes. 3. Calculate the total amount of water used for the small cubes. 4. Sum t...
 
 <!-- AUTO_EXAMPLES_END -->
 
@@ -146,11 +153,19 @@ $$30 + \frac{3}{(\frac{(23 + \frac{11}{9})}{31})}$$
 | `M1-DRGRPO-QWEN25M-S42` | `gsm8k` | 81.3% | 81.3% | +0.0 pp | 1.3% | 319 |
 | `M1-DRGRPO-QWEN25M-S42` | `math500` | 63.3% | 63.3% | +0.0 pp | 14.0% | 580 |
 | `M1-DRGRPO-QWEN25M-S42` | `amc23` | 42.5% | 37.5% | +5.0 pp | 27.5% | 720 |
+| `M2-DAPO-QWEN25M-S42` | `procmath_counterfactual` | 92.7% | 92.0% | +0.7 pp | 3.3% | 295 |
+| `M2-DAPO-QWEN25M-S42` | `procmath_ood` | 68.0% | 57.3% | +10.7 pp | 2.0% | 292 |
+| `M2-DAPO-QWEN25M-S42` | `gsm_symbolic_main` | 68.7% | 66.7% | +2.0 pp | 0.7% | 291 |
+| `M2-DAPO-QWEN25M-S42` | `gsm_plus_solvable` | 74.7% | 73.3% | +1.3 pp | 0.0% | 328 |
+| `M2-DAPO-QWEN25M-S42` | `gsm8k` | 84.0% | 84.0% | +0.0 pp | 0.0% | 298 |
+| `M2-DAPO-QWEN25M-S42` | `math500` | 64.0% | 63.3% | +0.7 pp | 10.0% | 530 |
+| `M2-DAPO-QWEN25M-S42` | `amc23` | 45.0% | 32.5% | +12.5 pp | 22.5% | 666 |
 <!-- AUTO_FORMAT_AUDIT_END -->
 
-### Plain-Language Summary: Where `M1 (Dr. GRPO)` Got Better vs. Worse Than Untrained Base
-- **Where `M1` got genuinely better:** Contamination-free `GSM-Symbolic (main)` (`+11.33 pp`, $p=0.0076$), `AMC23` competition math (`+15.0 pp` greedy, `+10.0 pp` `Pass@16`), `GSM-Symbolic (p2)` (`+6.7 pp`), `GSM-Plus` (`+5.3 pp`), `GSM8K` (`+4.7 pp`), `MATH-500` (`+2.7 pp`), `ProcMath-OOD` (`+2.0 pp` greedy / `+6.6 pp` `Avg@16`), and doubled `AIME24/25` `Avg@16`.
-- **Where `M1` got worse or revealed a trade-off:** Once formatting bias is removed, `procmath_counterfactual` shifted **`-4.67 pp`** (`92.7% → 88.0%`); zero-KL `Dr. GRPO` (`beta=0`) narrowed `MATH-500 Pass@16` by **`-6.2 pp`** (`93.8% → 87.5%`, replicating Yue et al.); `AIME24/25` truncation jumped to `43–47%` (with the model hallucinating ` ```output ` Python blocks without a real sandbox); held-out `polynomial_multiplication` dropped `-13.6 pp`; and **H1 stays strictly hedged** until Stage D spurious controls (`C1 random0.5`, `C2 box_only_format`) run.
+### Plain-Language Summary: Where `M1 (Dr. GRPO)` & `M2 (DAPO)` Got Better vs. Worse Than Untrained Base
+- **Where `M2 (DAPO)` improved over both Base and `M1`:** `GSM8K` (`76.7% → 84.0%`, `0%` truncation), `GSM-Plus` (`65.3% → 74.7%`, `0%` truncation), `AMC23` (`27.5% → 45.0%`), `MATH-500` (`60.7% → 64.0%`), `ProcMath-OOD` (`65.3% → 68.0%`), first greedy `AIME25` solve (`3.3%`), halved `AIME24` truncation (`43.3% → 23.3%`), erased `M1`'s counterfactual drop (`88.0% → 92.7%`), cut `MATH-500 Pass@16` narrowing in half (`87.5% → 90.6%`), and stayed shorter across all 11 benchmarks (`60k` fewer training tokens).
+- **Where `M1 (Dr. GRPO)` still leads:** Contamination-free `GSM-Symbolic (main)` (`62.7% → 74.0%`, `+11.33 pp`, $p=0.0076$, vs. `M2`'s `68.7%`).
+- **Where both RLVR models still fall short / show trade-offs:** Both sit below Base's `93.8%` `MATH-500 Pass@16` ceiling (`M1` `87.5%`, `M2` `90.6%`), both truncate at `46.7%` on `AIME25` while fabricating ` ```output ` Python blocks without a real interpreter, and **H1 stays strictly hedged** until Stage D spurious controls (`C1 random0.5`, `C2 box_only_format`) complete.
 
 ---
 
@@ -168,7 +183,7 @@ Full 38-run specifications and GPU budgets live in [reports/planned-runs.md](rep
 | 04 | `EVAL-BASE-LLAMA32` | A | **PLANNED** | `unsloth/Llama-3.2-1B-Instruct` | Untrained non-Qwen cross-family Llama-3.2-1B-Instruct baseline | H4 |
 | 05 | `EVAL-BASE-QWEN25M-TIR` | A | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Zero-shot Tool-Integrated control (Python/SymPy sandbox, no RL) | H5 |
 | 06 | `M1-DRGRPO-QWEN25M-S42` | B | **DONE** | `Qwen/Qwen2.5-Math-1.5B` | Reference Main Method: Dr. GRPO (loss_type=dr_grpo, scale_rewards=none, beta=0) | H1, H2, H3 |
-| 07 | `M2-DAPO-QWEN25M-S42` | C | **EVALUATING** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: DAPO (token-mean, Clip-Higher 0.28, overlong mask+shaping, filter_groups, matched rollouts) | H2 |
+| 07 | `M2-DAPO-QWEN25M-S42` | C | **EVALUATING** (11/11 greedy + MATH-500 Pass@16 done; Tier C Pass@16 finishing) | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: DAPO (token-mean, Clip-Higher 0.28, overlong mask+shaping, filter_groups, matched rollouts) | H2 |
 | 08 | `M3-DRGRPO-QWEN3-S42` | C | **PLANNED** | `Qwen/Qwen3-1.7B` | Diff vs M1: Qwen3-1.7B backbone (enable_thinking=False, 1024 budget) | H4 |
 | 09 | `M4-DRGRPO-LLAMA32-S42` | C | **PLANNED** | `unsloth/Llama-3.2-1B-Instruct` | Diff vs M1: Non-Qwen cross-family Llama-3.2-1B-Instruct backbone | H4 |
 | 10 | `C1-RAND05-QWEN25M-S42` | D | **PLANNED** | `Qwen/Qwen2.5-Math-1.5B` | Diff vs M1: Spurious random0.5 Bernoulli(0.5) reward (clipping active, num_iterations=2) | H1 |
