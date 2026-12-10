@@ -9,9 +9,10 @@ single project Hugging Face Collection (`BurnyCoder/training-llms-for-math-6b19c
 from __future__ import annotations
 
 import json
+from pathlib import Path
 from typing import Any
 
-from huggingface_hub import HfApi
+from huggingface_hub import HfApi, get_token
 
 from math_rlvr.config import REPO_ROOT, RunConfig, RuntimeSettings
 from math_rlvr.trainers.common import checkpoint_dir_for_run
@@ -57,10 +58,22 @@ def render_model_card(cfg: RunConfig, eval_summary: dict[str, Any] | None = None
     )
 
 
+def _resolve_hf_token() -> str | None:
+    """Resolve HF auth token from active HF_HOME or standard ~/.cache/huggingface/token."""
+    tok = get_token()
+    if tok:
+        return tok
+    fallback = Path.home() / ".cache" / "huggingface" / "token"
+    if fallback.exists():
+        raw = fallback.read_text(encoding="utf-8").strip()
+        return raw or None
+    return None
+
+
 def upload_run_to_hf(cfg: RunConfig) -> str:
     """Upload final adapter/weights and model card to HF Hub and add to project collection."""
     settings = RuntimeSettings()
-    api = HfApi()
+    api = HfApi(token=_resolve_hf_token())
 
     ckpt_dir = checkpoint_dir_for_run(cfg.run_id)
     upload_dir = ckpt_dir / "final" if (ckpt_dir / "final").exists() else ckpt_dir

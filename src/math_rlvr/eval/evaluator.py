@@ -479,7 +479,13 @@ def evaluate_run(
     run_logger.info(
         f"Evaluating {cfg.run_id} | model={cfg.model_id} | adapter={adapter_dir} | template={cfg.template}"
     )
-    model, tokenizer = load_model_and_tokenizer(cfg.model_id, adapter_path=adapter_dir, for_training=False)
+    # Merge LoRA weights into base weights for eval (mathematically identical, ~2x faster decoding!).
+    model, tokenizer = load_model_and_tokenizer(
+        cfg.model_id,
+        adapter_path=adapter_dir,
+        merge_adapter=(adapter_dir is not None),
+        for_training=False,
+    )
     model.eval()
 
     selected = benchmarks or [b for tier in cfg.eval_tiers for b in TIER_BENCHMARKS.get(tier, [])]
