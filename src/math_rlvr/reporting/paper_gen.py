@@ -228,8 +228,15 @@ Table~\ref{{tab:main}} aggregates Greedy \texttt{{Pass@1}}, sampled \texttt{{Pas
 \begin{{figure*}}[t]
   \centering
   \includegraphics[width=\textwidth]{{figures/training_dynamics.png}}
-  \caption{{Real-time RLVR training reward, cumulative true symbolic accuracy, and mean completion length dynamics.}}
+  \caption{{Real-time 4-panel RLVR training telemetry: combined reward, policy loss and token entropy (dashed), cumulative true symbolic accuracy, and mean completion length.}}
   \label{{fig:dyn}}
+\end{{figure*}}
+
+\begin{{figure*}}[t]
+  \centering
+  \includegraphics[width=\textwidth]{{figures/positive_vs_negative_results.png}}
+  \caption{{Left: Paired accuracy deltas vs.\ untrained Base across all 11 benchmarks plus \texttt{{MATH-500 Pass@16}} showing both positive gains ($*$ denotes Holm-Bonferroni $p < 0.05$) and negative regressions/narrowing. Right: Audit~\#3 format-extraction bias gap (Deconfounded $-$ Strict \texttt{{\textbackslash boxed\{{\}}}}).}}
+  \label{{fig:posneg}}
 \end{{figure*}}
 
 \section{{Format-Extraction \& Truncation Audits (Red-Team Audits \#3 \& \#4)}}
@@ -250,6 +257,12 @@ Two critical methodological confounders were caught and permanently fixed via in
 \end{{table*}}
 
 \section{{Qualitative Side-by-Side Model Outputs}}
+\begin{{figure*}}[t]
+  \centering
+  \includegraphics[width=\textwidth]{{figures/output_examples_comparison.png}}
+  \caption{{Side-by-side concrete inputs, expected ground truth, and model outputs showing both a positive RLVR win (top) and an honest RLVR failure where Base succeeded (bottom).}}
+  \label{{fig:examples}}
+\end{{figure*}}
 {qual_tex}
 
 \section{{Discussion, Limitations, and Negative Results}}
@@ -298,7 +311,7 @@ By uniting bias-corrected RLVR, active-clipping spurious controls, matched-compu
 
 \appendix
 \section{{Reproducibility and Artifact Availability}}
-Full code, preregistration, leakage audit JSONs, raw evaluation JSONLs, and red-team reviews are published at \url{{https://github.com/BurnyCoder/training-llms-for-math}}, interactive visualizations at \url{{https://burnycoder.github.io/training-llms-for-math/}}, and all model weights in Hugging Face Collection \texttt{{BurnyCoder/training-llms-for-math-6b19c932bf53a610287a8167}}.
+Full code, preregistration, leakage audit JSONs, raw evaluation JSONLs, and red-team reviews are published at \url{{https://github.com/BurnyCoder/training-llms-for-math-reinforcement-learning-drgrpo-dapo-finetuning}}, interactive visualizations at \url{{https://burnycoder.github.io/training-llms-for-math-reinforcement-learning-drgrpo-dapo-finetuning/}}, and all model weights in Hugging Face Collection \texttt{{BurnyCoder/training-llms-for-math-6b19c932bf53a610287a8167}}.
 
 \section*{{AI Statement}}
 Antigravity wrote this codebase and paper draft according to the exact scientific and engineering specification provided by the human author (Libor ``Burny'' Burian), and human cleanup, verification, and rewriting are in progress.

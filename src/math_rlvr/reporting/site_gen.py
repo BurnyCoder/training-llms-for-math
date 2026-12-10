@@ -30,8 +30,9 @@ def build_static_site(
 
     fig_src = repo_root / "reports" / "figures"
     if fig_src.exists():
-        for img in fig_src.glob("*.png"):
-            shutil.copy2(img, fig_dst / img.name)
+        for pat in ("*.png", "*.gif"):
+            for img in fig_src.glob(pat):
+                shutil.copy2(img, fig_dst / img.name)
 
     payload = {
         "eval_summaries": eval_summaries,
@@ -88,10 +89,10 @@ def build_static_site(
       <p id="modeDesc" style="color:var(--muted);max-width:960px;"></p>
       <div style="margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;">
         <button class="toggle-btn" id="modeToggle">Switch to Expert Mode</button>
-        <a href="https://github.com/BurnyCoder/training-llms-for-math">GitHub Repo</a>
+        <a href="https://github.com/BurnyCoder/training-llms-for-math-reinforcement-learning-drgrpo-dapo-finetuning">GitHub Repo</a>
         <a href="https://huggingface.co/collections/BurnyCoder/training-llms-for-math-6b19c932bf53a610287a8167">Hugging Face Collection</a>
-        <a href="https://github.com/BurnyCoder/training-llms-for-math/blob/main/reports/reviews/review-03-m1-results.md">Audit #3</a>
-        <a href="https://github.com/BurnyCoder/training-llms-for-math/blob/main/reports/reviews/review-04-m2-results.md">Audit #4</a>
+        <a href="https://github.com/BurnyCoder/training-llms-for-math-reinforcement-learning-drgrpo-dapo-finetuning/blob/main/reports/reviews/review-03-m1-results.md">Audit #3</a>
+        <a href="https://github.com/BurnyCoder/training-llms-for-math-reinforcement-learning-drgrpo-dapo-finetuning/blob/main/reports/reviews/review-04-m2-results.md">Audit #4</a>
       </div>
     </div>
   </div>
@@ -146,6 +147,28 @@ def build_static_site(
     <div class="card">
       <h2 style="margin-top:0;">Side-by-Side Concrete Model Outputs vs. Ground Truth</h2>
       <div id="examplesBox"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3 style="margin-top:0;">Animated Training &amp; Eval Evolution (1,920 Matched Rollouts)</h3>
+        <img class="fig" src="figures/rlvr_training_evolution.gif" alt="Animated RLVR training evolution" />
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Positive vs. Negative Paired Deltas &amp; Format Bias</h3>
+        <img class="fig" src="figures/positive_vs_negative_results.png" alt="Positive vs negative results" />
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3 style="margin-top:0;">4-Panel Training Dynamics (Reward, Loss &amp; Entropy, Accuracy, Length)</h3>
+        <img class="fig" src="figures/training_dynamics.png" alt="Training dynamics" />
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">Concrete Model Outputs vs. Ground Truth (Win &amp; Failure)</h3>
+        <img class="fig" src="figures/output_examples_comparison.png" alt="Concrete output examples" />
+      </div>
     </div>
 
     <div class="grid">

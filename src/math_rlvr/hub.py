@@ -47,7 +47,7 @@ def render_model_card(cfg: RunConfig, eval_summary: dict[str, Any] | None = None
         f"---\n\n"
         f"# {cfg.run_id}\n\n"
         f"Trained as **Run {cfg.run_number:02d}** (`Stage {cfg.stage}`, `{cfg.category}`) in "
-        f"[BurnyCoder/training-llms-for-math](https://github.com/BurnyCoder/training-llms-for-math).\n\n"
+        f"[BurnyCoder/training-llms-for-math](https://github.com/BurnyCoder/training-llms-for-math-reinforcement-learning-drgrpo-dapo-finetuning).\n\n"
         f"- **Base Model:** `{cfg.model_id}`\n"
         f"- **Paradigm / Loss / Reward:** `{cfg.paradigm}` / `{cfg.loss_type}` / `{cfg.reward_mode}`\n"
         f"- **LoRA:** `r={cfg.lora_r}, alpha={cfg.lora_alpha}` (all linear Attention+MLP, no `lm_head`)\n"
