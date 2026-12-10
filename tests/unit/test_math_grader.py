@@ -74,3 +74,18 @@ def test_dapo_soft_overlong_score_boundary_values():
     assert dapo_soft_overlong_score(896, max_completion_length=1024, buffer_len=256) == -0.5
     assert dapo_soft_overlong_score(1024, max_completion_length=1024, buffer_len=256) == -1.0
     assert dapo_soft_overlong_score(1200, max_completion_length=1024, buffer_len=256) == -1.0
+
+
+def test_audit4_truncated_unboxed_guard_and_majority_vote():
+    """Red-Team Audit #4 regression test: truncated unboxed completions must never score via fallback."""
+    from math_rlvr.eval.evaluator import compute_majority_vote_correct
+
+    trunc_mid_formula = r"From \(\max(y_1, y_2) = 2\), \(\max(y_1, y_3) = 3\), \(\max(y_1, y_4) = 3"
+    # Truncated (`hit_max=True` -> `require_box=True`) MUST be rejected without \boxed{}.
+    assert grade_math_completion(trunc_mid_formula, "3", require_box=True).is_correct is False
+    # Truncated completion that already emitted \boxed{3} before rambling STILL passes.
+    assert grade_math_completion("Therefore \\boxed{3}. Let me double check with code...", "3", require_box=True).is_correct is True
+    # Majority vote with hit_max_flags ignores truncated unboxed votes and picks the clean boxed vote.
+    comps = [trunc_mid_formula, trunc_mid_formula, "Clean reasoning \\boxed{7}."]
+    assert compute_majority_vote_correct(comps, "7", hit_max_flags=[True, True, False]) is True
+    assert compute_majority_vote_correct(comps, "3", hit_max_flags=[True, True, False]) is False
