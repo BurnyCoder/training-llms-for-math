@@ -39,7 +39,7 @@
 | **A** | **`procmath_counterfactual`** *(neg.)* | 150 | **92.7%** | 88.0% | **`-4.67 pp`** `[-9.33, +0.00]` | `0.092` | `-0.159` | `+33.3 pp` *(artifact!)* | `182 → 308` |
 | **B** | `gsm8k` | 150 | 76.7% | **81.3%** | `+4.67 pp` `[-1.33, +10.67]` | `0.189` | `+0.115` | `+14.0 pp` | `251 → 319` |
 | **B** | `math500` | 150 | 60.7% | **63.3%** | `+2.67 pp` `[-4.00, +9.33]` | `0.572` | `+0.055` | `+8.6 pp` | `445 → 580` |
-| **C** | **`amc23`** | 40 | 27.5% | **42.5%** | **`+15.00 pp`** `[-2.50, +30.00]` | `0.146` | `+0.316` | `+17.5 pp` | `518 → 721` |
+| **C** | **`amc23`** | 40 | 27.5% | **40.0%** | `+12.50 pp` `[-2.50, +27.50]` | `0.227` | `+0.265` | `+17.5 pp` | `518 → 721` |
 | **C** | `aime24` | 30 | 3.3% | **6.7%** | `+3.33 pp` `[-6.67, +13.33]` | `1.000` | `+0.155` | `+3.3 pp` | `678 → 793` |
 | **C** | `aime25` | 30 | 0.0% | 0.0% | `0.00 pp` `[0.00, 0.00]` | `1.000` | `0.000` | `0.0 pp` | `702 → 839` |
 
@@ -47,17 +47,19 @@
 
 | Benchmark | $N$ | Base `Pass@1` | `M1` `Pass@1` ($\Delta$) | Base `Maj@8` | `M1` `Maj@8` ($\Delta$) | Base `Pass@16` | **`M1` `Pass@16` ($\Delta$)** |
 | :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| `procmath_ood` | 32 | 61.7% | **68.4%** (`+6.6 pp`) | 81.2% | 81.2% (`0.0 pp`) | 90.6% | **93.8%** (`+3.1 pp`) |
-| `math500` | 32 | 56.6% | **57.8%** (`+1.2 pp`) | **75.0%** | 71.9% (`-3.1 pp`) | **93.8%** | **87.5%** (**`-6.2 pp` narrowing!**) |
-| `amc23` | 40 | 27.0% | **35.2%** (`+8.1 pp`) | 45.0% | **47.5%** (`+2.5 pp`) | 75.0% | **85.0%** (`+10.0 pp`) |
-| `aime24` | 30 | 3.8% | **7.5%** (`+3.8 pp`) | 6.7% | **13.3%** (`+6.7 pp`) | 20.0% | **26.7%** (`+6.7 pp`) |
-| `aime25` | 30 | 2.1% | **4.4%** (`+2.3 pp`) | 3.3% | **6.7%** (`+3.3 pp`) | **26.7%** | 23.3% (`-3.3 pp`) |
+| `procmath_ood` | 32 | 61.5% | **68.4%** (`+6.9 pp`) | 81.2% | 81.2% (`0.0 pp`) | 90.6% | **93.8%** (`+3.1 pp`) |
+| `math500` | 32 | 56.0% | **56.8%** (`+0.8 pp`) | **75.0%** | 68.8% (`-6.2 pp`) | **93.8%** | **87.5%** (**`-6.2 pp` narrowing!**) |
+| `amc23` | 40 | 26.6% | **34.4%** (`+7.8 pp`) | 45.0% | **52.5%** (`+7.5 pp`) | 75.0% | **82.5%** (`+7.5 pp`) |
+| `aime24` | 30 | 3.3% | **7.5%** (`+4.2 pp`) | 6.7% | **13.3%** (`+6.7 pp`) | 20.0% | **26.7%** (`+6.7 pp`) |
+| `aime25` | 30 | 1.9% | **4.2%** (`+2.3 pp`) | 3.3% | **6.7%** (`+3.3 pp`) | **23.3%** | 20.0% (`-3.3 pp`) |
+
+*Note (Red-Team Audit #4): Updated symmetrically with `require_box=hit_max` truncation guard (`amc23` greedy `42.5% → 40.0%` after removing 1 truncated-unboxed false positive `amc23_41`; sampled `Pass@k` / `Maj@8` cleaned of 11 truncated-unboxed samples in `M1` and 10 in `Base`).*
 
 ---
 
 ## 4. Scientific Interpretation (Positive & Negative Findings)
 
-1. **Positive — Genuine Contamination-Free Gains on Word/Competition Math:** Even after eliminating all `\boxed{}` extraction bias, `Dr. GRPO` (`1,920` rollouts) yields a statistically significant **`+11.33 pp`** paired jump on `GSM-Symbolic (main)` ($p = 0.0076$, 95% CI `[+3.98, +19.33]`), plus consistent directional improvements on `AMC23` (`+15.0 pp` greedy, `+8.1 pp` `Avg@16`), `GSM-Symbolic (p2)` (`+6.7 pp`), `GSM-Plus` (`+5.3 pp`), `GSM8K` (`+4.7 pp`), `MATH-500` (`+2.7 pp`), and `AIME24/25` `Avg@16` (`2×`).
+1. **Positive — Genuine Contamination-Free Gains on Word/Competition Math:** Even after eliminating all `\boxed{}` and truncated-unboxed extraction bias, `Dr. GRPO` (`1,920` rollouts) yields a statistically significant **`+11.33 pp`** paired jump on `GSM-Symbolic (main)` ($p = 0.0076$, 95% CI `[+3.98, +19.33]`), plus consistent directional improvements on `AMC23` (`+12.5 pp` greedy, `+7.8 pp` `Avg@16`, `+7.5 pp` `Maj@8` & `Pass@16`), `GSM-Symbolic (p2)` (`+6.7 pp`), `GSM-Plus` (`+5.3 pp`), `GSM8K` (`+4.7 pp`), `MATH-500` (`+2.7 pp`), and `AIME24/25` `Avg@16` (`~2×`).
 2. **Negative / Critical Discovery — Strict `\boxed{}` Inflates Gains Massively (`+5` to `+38 pp`):** On `procmath_counterfactual`, strict `\boxed{}` reported a fake `+33.3 pp` gain (`54.7% -> 88.0%`) when true deconfounded accuracy actually **declined `-4.67 pp`** (`92.7% -> 88.0%`)! On `gsm_symbolic_main`, `+16 pp` of the apparent `+27.4 pp` strict-box gain was pure formatting. This underscores the necessity of our upcoming `C1 (random0.5)` and `C2 (box_only_format)` controls!
-3. **Negative / Mechanistic — Zero-KL `Pass@16` Narrowing & Competition Truncation:** Under `beta = 0.0`, `MATH-500 Pass@16` **shrank `-6.2 pp`** (`93.8% -> 87.5%`, directly replicating Yue et al., [arXiv:2504.13837](https://arxiv.org/abs/2504.13837)), and `AIME24/25` truncation jumped from `20%/30%` to **`43.3%/46.7%`**, motivating **`Run 07 (M2-DAPO)`** (overlong masking + soft shaping + Clip-Higher `0.28`) and **`Run 18 (A3-KL004)`**!
+3. **Negative / Mechanistic — Zero-KL `Pass@16` Narrowing & Competition Truncation:** Under `beta = 0.0`, `MATH-500 Pass@16` **shrank `-6.2 pp`** (`93.8% -> 87.5%`, directly replicating Yue et al., [arXiv:2504.13837](https://arxiv.org/abs/2504.13837)) and `Maj@8` dropped `-6.2 pp` (`75.0% -> 68.8%`), while `AIME24/25` truncation jumped from `20%/30%` to **`43.3%/46.7%`**, motivating **`Run 07 (M2-DAPO)`** (overlong masking + soft shaping + Clip-Higher `0.28`) and **`Run 18 (A3-KL004)`**!
 4. **Negative — Held-Out Procedural Families (`ProcMath-OOD`) Barely Moved (`+2.0 pp` greedy):** While `lcm` (`+13.6 pp`), `polynomial_equations` (`+9.1 pp`), and `random_calculation` (`+5.0 pp`) improved, `polynomial_multiplication` regressed (`22.7% -> 9.1%`, `-13.6 pp`), showing pure-text RLVR on `Mix-Train` does not automatically generalize to unseen symbolic expansion algorithms (directly motivating Track 3 Python/SymPy TIR!).

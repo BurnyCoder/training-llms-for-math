@@ -82,8 +82,20 @@
     - *Fix:* Upgraded eval-only `extract_final_answer_text(..., allow_fallback=True)` in `math_grader.py` (prose-unit stripping, pure-English rejection, negative-fraction sign preservation, final-line fallback — matching `Qwen2.5-Math` & `lm-eval-harness`) while keeping `require_box=True` RLVR rewards strictly unchanged. Re-graded `Run 01` and `Run 06` identically; base `GSM8K` (`76.7%`) now matches Qwen's published `76.8%` within `0.1 pp`!
 
 17. **First Empirical RLVR Findings (`M1` vs. `Base`, Deconfounded):**
-    - *Genuine positive signal:* `GSM-Symbolic (main)` **`+11.33 pp`** (`62.7% -> 74.0%`, $p=0.0076$, 95% CI `[+3.98, +19.33]`), `AMC23` `+15.0 pp` greedy / `+8.1 pp` `Avg@16` / `+10.0 pp` `Pass@16`, `GSM-Symbolic (p2)` `+6.7 pp`, `GSM-Plus` `+5.3 pp`, `GSM8K` `+4.7 pp`, `AIME24/25` `Avg@16` `2×`.
-    - *Honest negative / trade-off signals:* `procmath_counterfactual` `-4.67 pp`, `MATH-500 Pass@16` narrowed `-6.2 pp` (`93.8% -> 87.5%` under `beta=0`, replicating Yue et al.), `AIME24/25` truncation jumped to `43–47%`, and `polynomial_multiplication` dropped `-13.6 pp` — directly motivating **`Run 07 (M2-DAPO)`**, **`Stage D (C1/C2)`**, **`A3 (KL=0.04)`**, and **Track 3 `TIR-Dr. GRPO`**!
+    - *Genuine positive signal:* `GSM-Symbolic (main)` **`+11.33 pp`** (`62.7% -> 74.0%`, $p=0.0076$, 95% CI `[+3.98, +19.33]`), `AMC23` `+12.5 pp` greedy (`40.0%` post-Audit #4) / `+7.8 pp` `Avg@16` / `+7.5 pp` `Maj@8` & `Pass@16`, `GSM-Symbolic (p2)` `+6.7 pp`, `GSM-Plus` `+5.3 pp`, `GSM8K` `+4.7 pp`, `AIME24/25` `Avg@16` `~2×`.
+    - *Honest negative / trade-off signals:* `procmath_counterfactual` `-4.67 pp`, `MATH-500 Pass@16` narrowed `-6.2 pp` (`93.8% -> 87.5%` under `beta=0`, replicating Yue et al.) and `Maj@8` dropped `-6.2 pp` (`75.0% -> 68.8%`), `AIME24/25` truncation jumped to `43–47%`, and `polynomial_multiplication` dropped `-13.6 pp` — directly motivating **`Run 07 (M2-DAPO)`**, **`Stage D (C1/C2)`**, **`A3 (KL=0.04)`**, and **Track 3 `TIR-Dr. GRPO`**!
+
+---
+
+## Stage C Learnings: `Run 07 (M2-DAPO-QWEN25M-S42)` & Red-Team Audit #4 (`PR #14–#16`)
+
+18. **Red-Team Audit #4 — Truncated-Unboxed Grader Leakage (`require_box=hit_max`):**
+    - *Discovery:* Auditing fallback-rescued hits on `M2` caught `3` greedy `amc23` false positives (`1` in `M1`: `amc23_41`; `2` in `M2`: `amc23_29`, `amc23_41`) and `30` sampled `Pass@16` false positives (`10` `Base`, `11` `M1`, `9` `M2` — including infinite repetition loops `6^{6^{6...`!) where completions cut off at `1024` tokens (`hit_max_tokens=True`) matched an intermediate equation via lenient fallback.
+    - *Fix:* Enforced `require_box=hit_max` across greedy, `Pass@k`, and `Maj@8` in `evaluator.py`, added `test_audit4_truncated_unboxed_guard_and_majority_vote` (`29/29` unit tests passing), and symmetrically re-graded `Base`, `M1`, and `M2` (`0` truncated-unboxed false positives remain; `amc23` corrected to exact `40.0%` tie for `M1` & `M2`).
+
+19. **Mechanistic & Statistical Reality Check on `M2 (DAPO)` vs. `M1 (Dr. GRPO)`:**
+    - *Verified wins:* First individual benchmark surviving 11-benchmark Holm-Bonferroni correction (`gsm_plus_solvable`: `65.3% -> 74.7%`, `+9.33 pp`, $p = 0.0013$, **`p_Holm = 0.0144`**); `0` regressions across `11/11` benchmarks; `60k` fewer training tokens (`930k` vs. `990k`); shorter completions on `11/11` benchmarks; `AIME24` truncation nearly halved (`43.3% -> 23.3%`); `procmath_counterfactual` restored (`92.7%` vs. `M1`'s `88.0%`); `MATH-500 Maj@8` **`78.1%` vs. `M1` `68.8%`** (`+9.4 pp`) and `Pass@16` `90.6%` vs. `87.5%`; first clean greedy `AIME25` solve (`aime25_5` = `504`).
+    - *Verified caveats & corrections:* (a) Final-40-step mean training entropy was virtually identical (`M2 0.225` vs. `M1 0.231`), debunking single-step noise at Step 237; (b) batch-level `filter_groups` fired only `1 / 120` batches because soft overlong shaping added non-zero reward variance inside 4-prompt batches (upgrade to prompt-level math-accuracy filtering queued before multi-seed DAPO runs); (c) pooled `M2 vs. M1` greedy delta (`+0.85 pp`, $p = 0.367$) is not statistically significant; (d) both `M1` and `M2` regressed identically **`-13.6 pp`** on unseen `polynomial_multiplication`, confirming pure-text RLVR needs Track 3 Python/SymPy TIR for symbolic expansion!
 
 
 

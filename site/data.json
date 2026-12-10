@@ -51,11 +51,11 @@
           "sampled": {
             "n_scorable": 32,
             "n_samples": 16,
-            "avg_at_n": 0.6172,
+            "avg_at_n": 0.6152,
             "maj_at_8": 0.8125,
-            "pass_at_1": 0.6172,
-            "pass_at_4": 0.8603,
-            "pass_at_8": 0.8961,
+            "pass_at_1": 0.6152,
+            "pass_at_4": 0.8588,
+            "pass_at_8": 0.896,
             "pass_at_16": 0.9062
           }
         },
@@ -175,11 +175,11 @@
           "sampled": {
             "n_scorable": 32,
             "n_samples": 16,
-            "avg_at_n": 0.5664,
+            "avg_at_n": 0.5605,
             "maj_at_8": 0.75,
-            "pass_at_1": 0.5664,
-            "pass_at_4": 0.8093,
-            "pass_at_8": 0.8768,
+            "pass_at_1": 0.5605,
+            "pass_at_4": 0.8062,
+            "pass_at_8": 0.8766,
             "pass_at_16": 0.9375
           }
         },
@@ -203,11 +203,11 @@
           "sampled": {
             "n_scorable": 40,
             "n_samples": 16,
-            "avg_at_n": 0.2703,
+            "avg_at_n": 0.2656,
             "maj_at_8": 0.45,
-            "pass_at_1": 0.2703,
-            "pass_at_4": 0.5477,
-            "pass_at_8": 0.6753,
+            "pass_at_1": 0.2656,
+            "pass_at_4": 0.5389,
+            "pass_at_8": 0.667,
             "pass_at_16": 0.75
           }
         },
@@ -232,11 +232,11 @@
           "sampled": {
             "n_scorable": 30,
             "n_samples": 16,
-            "avg_at_n": 0.0375,
+            "avg_at_n": 0.0333,
             "maj_at_8": 0.0667,
-            "pass_at_1": 0.0375,
-            "pass_at_4": 0.1036,
-            "pass_at_8": 0.1462,
+            "pass_at_1": 0.0333,
+            "pass_at_4": 0.0998,
+            "pass_at_8": 0.1458,
             "pass_at_16": 0.2
           }
         },
@@ -259,12 +259,12 @@
           "sampled": {
             "n_scorable": 30,
             "n_samples": 16,
-            "avg_at_n": 0.0208,
+            "avg_at_n": 0.0187,
             "maj_at_8": 0.0333,
-            "pass_at_1": 0.0208,
-            "pass_at_4": 0.0786,
-            "pass_at_8": 0.1467,
-            "pass_at_16": 0.2667
+            "pass_at_1": 0.0187,
+            "pass_at_4": 0.0702,
+            "pass_at_8": 0.13,
+            "pass_at_16": 0.2333
           }
         }
       },
@@ -444,11 +444,11 @@
           "sampled": {
             "n_scorable": 32,
             "n_samples": 16,
-            "avg_at_n": 0.5781,
-            "maj_at_8": 0.7188,
-            "pass_at_1": 0.5781,
-            "pass_at_4": 0.7874,
-            "pass_at_8": 0.8426,
+            "avg_at_n": 0.5684,
+            "maj_at_8": 0.6875,
+            "pass_at_1": 0.5684,
+            "pass_at_4": 0.783,
+            "pass_at_8": 0.8422,
             "pass_at_16": 0.875
           }
         },
@@ -456,27 +456,27 @@
           "benchmark": "amc23",
           "n_total": 40,
           "n_scorable": 40,
-          "n_correct": 17,
-          "pass_at_1_greedy": 0.425,
+          "n_correct": 16,
+          "pass_at_1_greedy": 0.4,
           "pass_at_1_strict_box": 0.375,
           "avg_completion_tokens": 720.5,
-          "acc_per_1k_tokens": 0.5899,
+          "acc_per_1k_tokens": 0.5552,
           "truncation_rate": 0.275,
           "box_format_rate": 0.7,
           "taxonomy": {
-            "correct": 17,
-            "truncated_no_box": 10,
+            "correct": 16,
+            "truncated_no_box": 11,
             "wrong_boxed_reasoning": 13
           },
           "sampled": {
             "n_scorable": 40,
             "n_samples": 16,
-            "avg_at_n": 0.3516,
-            "maj_at_8": 0.475,
-            "pass_at_1": 0.3516,
-            "pass_at_4": 0.6287,
-            "pass_at_8": 0.7561,
-            "pass_at_16": 0.85
+            "avg_at_n": 0.3438,
+            "maj_at_8": 0.525,
+            "pass_at_1": 0.3438,
+            "pass_at_4": 0.6055,
+            "pass_at_8": 0.7254,
+            "pass_at_16": 0.825
           }
         },
         "aime24": {
@@ -526,12 +526,12 @@
           "sampled": {
             "n_scorable": 30,
             "n_samples": 16,
-            "avg_at_n": 0.0437,
+            "avg_at_n": 0.0417,
             "maj_at_8": 0.0667,
-            "pass_at_1": 0.0437,
-            "pass_at_4": 0.1054,
-            "pass_at_8": 0.15,
-            "pass_at_16": 0.2333
+            "pass_at_1": 0.0417,
+            "pass_at_4": 0.0971,
+            "pass_at_8": 0.1333,
+            "pass_at_16": 0.2
           }
         }
       },
@@ -548,7 +548,8 @@
       "loss_type": "dapo",
       "reward_mode": "true_math",
       "seed": 42,
-      "eval_complete": false,
+      "adapter_path": "/mnt/d/AI/training-llms-for-math/checkpoints/M2-DAPO-QWEN25M-S42/final",
+      "wall_seconds": 10009.78,
       "benchmarks": {
         "procmath_id": {
           "benchmark": "procmath_id",
@@ -584,6 +585,16 @@
             "correct": 102,
             "wrong_unboxed": 7,
             "truncated_no_box": 3
+          },
+          "sampled": {
+            "n_scorable": 32,
+            "n_samples": 16,
+            "avg_at_n": 0.6953,
+            "maj_at_8": 0.7812,
+            "pass_at_1": 0.6953,
+            "pass_at_4": 0.8713,
+            "pass_at_8": 0.914,
+            "pass_at_16": 0.9375
           }
         },
         "procmath_counterfactual": {
@@ -699,10 +710,11 @@
           "sampled": {
             "n_scorable": 32,
             "n_samples": 16,
-            "avg_at_n": 0.5938,
-            "pass_at_1": 0.5938,
-            "pass_at_4": 0.7921,
-            "pass_at_8": 0.8646,
+            "avg_at_n": 0.5879,
+            "maj_at_8": 0.7812,
+            "pass_at_1": 0.5879,
+            "pass_at_4": 0.7854,
+            "pass_at_8": 0.8619,
             "pass_at_16": 0.9062
           }
         },
@@ -710,17 +722,27 @@
           "benchmark": "amc23",
           "n_total": 40,
           "n_scorable": 40,
-          "n_correct": 18,
-          "pass_at_1_greedy": 0.45,
+          "n_correct": 16,
+          "pass_at_1_greedy": 0.4,
           "pass_at_1_strict_box": 0.325,
           "avg_completion_tokens": 666.5,
-          "acc_per_1k_tokens": 0.6752,
+          "acc_per_1k_tokens": 0.6002,
           "truncation_rate": 0.225,
           "box_format_rate": 0.7,
           "taxonomy": {
-            "correct": 18,
-            "truncated_no_box": 7,
+            "correct": 16,
+            "truncated_no_box": 9,
             "wrong_boxed_reasoning": 15
+          },
+          "sampled": {
+            "n_scorable": 40,
+            "n_samples": 16,
+            "avg_at_n": 0.3281,
+            "maj_at_8": 0.55,
+            "pass_at_1": 0.3281,
+            "pass_at_4": 0.597,
+            "pass_at_8": 0.7021,
+            "pass_at_16": 0.775
           }
         },
         "aime24": {
@@ -739,6 +761,16 @@
             "wrong_unboxed": 3,
             "truncated_no_box": 7,
             "correct": 2
+          },
+          "sampled": {
+            "n_scorable": 30,
+            "n_samples": 16,
+            "avg_at_n": 0.0604,
+            "maj_at_8": 0.1333,
+            "pass_at_1": 0.0604,
+            "pass_at_4": 0.146,
+            "pass_at_8": 0.1937,
+            "pass_at_16": 0.2333
           }
         },
         "aime25": {
@@ -757,9 +789,20 @@
             "truncated_no_box": 14,
             "wrong_unboxed": 1,
             "correct": 1
+          },
+          "sampled": {
+            "n_scorable": 30,
+            "n_samples": 16,
+            "avg_at_n": 0.0312,
+            "maj_at_8": 0.0667,
+            "pass_at_1": 0.0312,
+            "pass_at_4": 0.1025,
+            "pass_at_8": 0.164,
+            "pass_at_16": 0.2333
           }
         }
-      }
+      },
+      "eval_complete": true
     }
   ],
   "pairwise_stats": [
@@ -880,15 +923,15 @@
       "run_b": "EVAL-BASE-QWEN25M",
       "benchmark": "amc23",
       "n_paired": 40,
-      "acc_a": 0.425,
+      "acc_a": 0.4,
       "acc_b": 0.275,
-      "delta_pp": 15.0,
+      "delta_pp": 12.5,
       "ci_low_pp": -2.5,
-      "ci_high_pp": 30.0,
-      "discordant_a_only": 9,
+      "ci_high_pp": 27.5,
+      "discordant_a_only": 8,
       "discordant_b_only": 3,
-      "mcnemar_p": 0.14599609375,
-      "cohens_h": 0.3162,
+      "mcnemar_p": 0.2265625,
+      "cohens_h": 0.2654,
       "holm_p": 1.0
     },
     {
@@ -1008,15 +1051,15 @@
       "run_b": "EVAL-BASE-QWEN25M",
       "benchmark": "amc23",
       "n_paired": 40,
-      "acc_a": 0.45,
+      "acc_a": 0.4,
       "acc_b": 0.275,
-      "delta_pp": 17.5,
-      "ci_low_pp": 0.0,
-      "ci_high_pp": 35.0,
-      "discordant_a_only": 10,
+      "delta_pp": 12.5,
+      "ci_low_pp": -2.5,
+      "ci_high_pp": 27.5,
+      "discordant_a_only": 8,
       "discordant_b_only": 3,
-      "mcnemar_p": 0.09228515625,
-      "cohens_h": 0.3666,
+      "mcnemar_p": 0.2265625,
+      "cohens_h": 0.2654,
       "holm_p": 1.0
     }
   ],
@@ -17409,9 +17452,9 @@
     {
       "run_id": "M1-DRGRPO-QWEN25M-S42",
       "benchmark": "amc23",
-      "deconfounded_pct": 42.5,
+      "deconfounded_pct": 40.0,
       "strict_box_pct": 37.5,
-      "format_gap_pp": 5.0,
+      "format_gap_pp": 2.5,
       "truncation_pct": 27.5,
       "avg_tokens": 720.5
     },
@@ -17472,9 +17515,9 @@
     {
       "run_id": "M2-DAPO-QWEN25M-S42",
       "benchmark": "amc23",
-      "deconfounded_pct": 45.0,
+      "deconfounded_pct": 40.0,
       "strict_box_pct": 32.5,
-      "format_gap_pp": 12.5,
+      "format_gap_pp": 7.5,
       "truncation_pct": 22.5,
       "avg_tokens": 666.5
     }
@@ -17610,8 +17653,8 @@
       "loss_type": "dapo",
       "reward_mode": "true_math",
       "seed": 42,
-      "status": "EVALUATING",
-      "progress_detail": "11/11 greedy + MATH-500 Pass@16 done; Tier C Pass@16 finishing",
+      "status": "DONE",
+      "progress_detail": "Evaluated & published",
       "hypothesis_tags": [
         "H2"
       ],
