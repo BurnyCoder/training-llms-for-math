@@ -1,0 +1,21 @@
+{
+  "run_id": "M1-DRGRPO-QWEN25M-S42",
+  "paradigm": "rlvr",
+  "model_id": "Qwen/Qwen2.5-Math-1.5B",
+  "loss_type": "dr_grpo",
+  "reward_mode": "true_math",
+  "seed": 42,
+  "global_steps": 239,
+  "training_loss": 0.006341874031505886,
+  "wall_seconds": 16054.63,
+  "adapter_path": "/mnt/d/AI/training-llms-for-math/checkpoints/M1-DRGRPO-QWEN25M-S42/final",
+  "total_rollouts": 1920,
+  "cum_true_acc": 0.6078,
+  "cum_silent_group_rate": 0.4083,
+  "filtered_silent_groups": 0,
+  "gpu_vram_alloc_mb": 3046.4,
+  "gpu_vram_peak_mb": 3802.3,
+  "gpu_vram_used_mb": 5843.0,
+  "gpu_temp_c": 55.0,
+  "gpu_util_pct": 8.0
+}

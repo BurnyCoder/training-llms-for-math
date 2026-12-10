@@ -192,26 +192,51 @@ def plot_training_dynamics(metrics_by_run: dict[str, list[dict[str, Any]]], outp
         _style_ax(ax)
 
     plotted = False
-    for idx, (rid, rows) in enumerate(list(metrics_by_run.items())[:8]):
-        if not rows:
-            continue
+    train_runs = [(rid, rows) for rid, rows in metrics_by_run.items() if rid != "SMOKE-00" and not rid.startswith("EVAL-") and rows]
+    for idx, (rid, rows) in enumerate(train_runs[:8]):
         steps = [r.get("step", i) for i, r in enumerate(rows)]
-        rew = [r.get("reward", r.get("rewards/verifiable_accuracy_reward/mean", r.get("reward_mean"))) for r in rows]
-        acc = [r["cum_true_acc"] * 100.0 if r.get("cum_true_acc") is not None else None for r in rows]
-        clen = [r.get("completions/mean_length", r.get("completion_length")) for r in rows]
+        rew_pts = [
+            (s, float(v))
+            for s, r in zip(steps, rows)
+            if (v := r.get("reward", r.get("rewards/verifiable_accuracy_reward/mean", r.get("reward_mean")))) is not None
+        ]
+        acc_pts = [
+            (s, float(r["cum_true_acc"]) * 100.0)
+            for s, r in zip(steps, rows)
+            if r.get("cum_true_acc") is not None
+        ]
+        len_pts = [
+            (s, float(v))
+            for s, r in zip(steps, rows)
+            if (v := r.get("completions/mean_length", r.get("completion_length"))) is not None
+        ]
         col = OKABE_ITO[idx % len(OKABE_ITO)]
 
-        if any(v is not None for v in rew):
-            axes[0].plot(steps, [v if v is not None else np.nan for v in rew], label=rid, color=col, lw=1.8)
+        def _plot_smoothed(ax: plt.Axes, pts: list[tuple[Any, float]], label: str | None = None) -> None:
+            xs = [p[0] for p in pts]
+            ys = np.array([p[1] for p in pts], dtype=float)
+            if len(ys) >= 7:
+                ax.plot(xs, ys, color=col, lw=0.8, alpha=0.25)
+                win = min(10, len(ys))
+                kernel = np.ones(win) / win
+                smooth = np.convolve(ys, kernel, mode="valid")
+                ax.plot(xs[win - 1 :], smooth, label=label, color=col, lw=2.2)
+            else:
+                ax.plot(xs, ys, label=label, color=col, lw=2.0)
+
+        if rew_pts:
+            _plot_smoothed(axes[0], rew_pts, label=rid)
             plotted = True
-        if any(v is not None for v in acc):
-            axes[1].plot(steps, [v if v is not None else np.nan for v in acc], label=rid, color=col, lw=1.8)
+        if acc_pts:
+            axes[1].plot([p[0] for p in acc_pts], [p[1] for p in acc_pts], label=rid, color=col, lw=2.0)
             plotted = True
-        if any(v is not None for v in clen):
-            axes[2].plot(steps, [v if v is not None else np.nan for v in clen], label=rid, color=col, lw=1.8)
+        if len_pts:
+            _plot_smoothed(axes[2], len_pts, label=rid)
             plotted = True
 
+    axes[0].set_ylim(0, 1.05)
     axes[1].set_ylim(0, 105)
+    axes[2].set_ylim(bottom=0)
     if plotted:
         axes[0].legend(frameon=False, fontsize=7.5)
     else:
