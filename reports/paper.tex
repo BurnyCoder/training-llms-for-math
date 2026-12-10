@@ -64,7 +64,7 @@ Table~\ref{tab:main} aggregates Greedy \texttt{Pass@1}, sampled \texttt{Pass@16}
     \toprule
     \textbf{Run ID} & \textbf{Category} & \textbf{ProcMath-OOD} & \textbf{GSM-Sym} & \textbf{GSM8K} & \textbf{MATH-500} & \textbf{MATH Pass@16} & \textbf{Avg Tok} \\
     \midrule
-    \multicolumn{8}{c}{\textit{Pre-results preregistered draft --- awaiting Runs 00--37.}} \\
+    EVAL-BASE-QWEN25M & Untrained Baseline & 65.3\% & 46.0\% & 68.7\% & 57.3\% & 93.8\% & 369 \\
     \bottomrule
   \end{tabular}
 \end{table*}
@@ -105,7 +105,30 @@ Table~\ref{tab:main} aggregates Greedy \texttt{Pass@1}, sampled \texttt{Pass@16}
 \end{figure*}
 
 \section{Qualitative Side-by-Side Model Outputs}
-\textit{Concrete side-by-side model generations populate automatically once Runs 01--06 complete.}
+\paragraph{Example (procmath\_ood / randcalc\_ood\_93000\_0)}
+\textbf{Problem:} Compute the exact value of the following expression and write your final answer as an integer or simplified fraction inside \textbackslash\{\}boxed\{\}:
+\$\$34 \textbackslash\{\}times \textbackslash\{\}frac\{6\}\{4\} + 5 - (\textbackslash\{\}frac\{4\}\{4\} - 37)\$\$ \quad \textbf{Gold:} \texttt{92}
+\begin{itemize}
+\item \textbf{EVAL-BASE-QWEN25M} (Correct, extracted \texttt{92}): First, let's simplify the expression step by step:  1. Simplify the fractions: \$\$34 \textbackslash\{\}times \textbackslash\{\}frac\{6\}\{4\} + 5 - (\textbackslash\{\}frac\{4\}\{4\} - 37)\$\$ \$\$= 34 \textbackslash\{\}times \textbackslash\{\}frac\{3\}\{2\} + 5 - (1 - 37)\$\$  2. Perform the multiplication: \$\$= 51 + 5 - (1\ldots
+\end{itemize}
+
+\paragraph{Example (math500 / test/algebra/1031.json)}
+\textbf{Problem:} What is the smallest real number \$x\$ in the domain of the function \$\$g(x) = \textbackslash\{\}sqrt\{(x-3)\textasciicircum{}2-(x-8)\textasciicircum{}2\}\textasciitilde{}?\$\$ \quad \textbf{Gold:} \texttt{\textbackslash\{\}frac\{11\}\{2\}}
+\begin{itemize}
+\item \textbf{EVAL-BASE-QWEN25M} (Correct, extracted \texttt{5.5}): To find the smallest real number \$x\$ in the domain of the function \$g(x) = \textbackslash\{\}sqrt\{(x-3)\textasciicircum{}2-(x-8)\textasciicircum{}2\}\$, we need to ensure that the expression under the square root is non-negative, as the square root of a negative number is \ldots
+\end{itemize}
+
+\paragraph{Example (gsm\_symbolic\_main / gsm\_symbolic\_main\_0\_26)}
+\textbf{Problem:} Liam saw a 440-foot whale with 8 66-inch remoras attached to it. What percentage of the whale's body length is the combined length of the remoras? \quad \textbf{Gold:} \texttt{10}
+\begin{itemize}
+\item \textbf{EVAL-BASE-QWEN25M} (Wrong, extracted \texttt{10\% of the whale's body length}): To find the percentage of the whale's body length that the remoras occupy, we first need to convert the length of the remoras from inches to feet. Since there are 12 inches in a foot, the length of one remora is 66 inche\ldots
+\end{itemize}
+
+\paragraph{Example (gsm8k / gsm8k\_test\_1)}
+\textbf{Problem:} A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take? \quad \textbf{Gold:} \texttt{3}
+\begin{itemize}
+\item \textbf{EVAL-BASE-QWEN25M} (Correct, extracted \texttt{3}): To solve this problem, we need to determine the total amount of fiber required to make the robe. The problem states that the robe takes 2 bolts of blue fiber and half that much white fiber. Let's break it down step by st\ldots
+\end{itemize}
 
 \section{Discussion, Limitations, and Negative Results}
 All positive and negative empirical outcomes---including any falsified hypotheses among H1--H6---are logged transparently in \texttt{reports/experiments/experiments.md} and \texttt{reports/experiments/learnings.md}. Key limitations include: (1) single-GPU 8~GB VRAM restricts models to 1B--1.7B LoRA adapters rather than 7B--32B full-parameter runs; (2) cross-family comparison between \texttt{Qwen2.5-Math-1.5B} (math base) and \texttt{Llama-3.2-1B-Instruct} (general instruct) partially confounds family with specialization, mitigated by bridging with \texttt{Qwen3-1.7B}; and (3) small competition test sets (\texttt{AMC23}, \texttt{AIME24/25}) serve strictly as secondary diagnostics via \texttt{Avg@16}/\texttt{Pass@16}.

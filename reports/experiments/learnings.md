@@ -49,3 +49,20 @@
     - *Issues:* (a) `math-verify`'s `parsing_timeout=3` uses `multiprocessing.spawn` on Windows and throws `[WinError 6]` under piped handles; (b) `reasoning-gym`'s `prime_factorization` emits Unicode `×`; (c) `trl 1.20` dropped `GRPOConfig.max_prompt_length` and `warmup_ratio` (replaced by `warmup_steps`) and uses `SFTConfig.max_length` + `completion_only_loss=True`; (d) MiKTeX `pdflatex` failed on `microtype` font expansion.
     - *Fixes:* OS-aware timeout (`3s` `SIGALRM` on POSIX/WSL2, length-guarded `None` on Windows), Unicode operator normalization, exact `trl 1.20` kwargs, and scalable LaTeX preamble producing clean `reports/paper.pdf`.
 
+---
+
+## Stage A Learnings: `Run 01 (EVAL-BASE-QWEN25M)` & Pre-Flight Parity Audit (`PR #8`)
+
+11. **16-Way Parallel GPU `Pass@16` Batching & Paired Evaluation Determinism:**
+    - *Issue:* Generating 4 samples at a time took ~2 min/problem for `Pass@16`; passing `seed=cfg.seed` to `load_eval_benchmark` would have broken 1:1 paired McNemar evaluation on multi-seed runs (`seed=1337, 2026`); single-int `tokenizer.eos_token_id` can miss multi-EOS stop tokens (`<|eot_id|>` on Llama-3.2, `<|im_end|>` on Qwen3).
+    - *Fix (`PR #7` & `PR #8`):* Batched `num_return_sequences=16` (~3.5× faster, `5.0–6.3 GB` VRAM, OOM step-down), locked `EVAL_BENCHMARK_SEED = 42` invariant to training seed, filtered resumed `Pass@k` aggregation to `target_ids`, and added `get_eos_token_ids(model, tokenizer)`.
+
+12. **Exact Track 1 Rollout-Budget Parity (`1,920` Rollouts) & Fresh-Prompt DAPO Resampling:**
+    - *Issue:* Before launching training, auditing `TRL 1.20`'s `(max_steps / num_iterations) * generation_batch_size` revealed that default `max_steps=120, grad_accum=8, num_iterations=2` drew `480` rollouts while `B2-RFT` (`max_total_rollouts=3840`) drew `3,840` (8× mismatch) and `A1-CLIPOFF` (`num_iterations=1`) drew `960` (2× mismatch).
+    - *Fix (`PR #8`):* Standardized Track 1 on `per_device_train_batch_size=1`, `gradient_accumulation_steps=16` (`generation_batch_size=16`), `max_total_rollouts=1920`, `max_steps=240` for `num_iterations=2` RLVR and `max_steps=120` for `A1-CLIPOFF` (`num_iterations=1`) and `B2-RFT`, verified via unit test `test_track1_matched_rollout_budget_parity`. Upgraded `DAPOFilterGRPOTrainer` to pull fresh replacement prompts from `train_ds` on silent batches matching `verl-recipe/dapo`.
+
+13. **Baseline Empirical Findings (`EVAL-BASE-QWEN25M`):**
+    - *Perturbation & Distractor Fragility:* `GSM8K` (`68.7%`) drops `-22.7 pp` on `GSM-Symbolic (main)` (`46.0%`) and `-34.0 pp` on `GSM-Symbolic (p2)` (`34.7%`); NoOp distractors drop `ProcMath-Counterfactual` by `-18.0 pp` (`64.0% -> 46.0%`).
+    - *Massive Latent `Pass@16` Headroom:* Base `Qwen2.5-Math-1.5B` already achieves `93.8%` `Pass@16` on `MATH-500` (`+40.2 pp` above `Pass@1`), `90.6%` on `ProcMath-OOD`, `75.0%` on `AMC23`, `20.0%` on `AIME24`, and `23.3%` on `AIME25` — cleanly setting up Hypothesis H3!
+
+
