@@ -21,6 +21,22 @@ def test_symbolic_equivalence_and_nested_boxed():
     prose = "By Euclidean algorithm, therefore the GCD of 885 and 66 is 3."
     assert grade_math_completion(prose, "3", require_box=False).is_correct is True
     assert grade_math_completion(prose, "3", require_box=True).is_correct is False
+    # Red-Team Audit #3 regression tests: unboxed prose conclusions & unit strings must credit
+    # base models in lenient eval mode while remaining strictly rejected in require_box=True RLVR.
+    prose_vials = "90 + 81 = 171 vials\nTherefore, Nadia packed a total of 171 glass vials."
+    prose_units = "Therefore, the total is 80 crackers."
+    prose_dollars = "Therefore, Carlos and Benji will pay a total of $180 for their rentals."
+    prose_neg_frac = "Therefore, the exact value of the given expression is $$-\\frac{7}{36}$$."
+    prose_simplest = "So we get $\\frac{7377}{218}$. Therefore, the fraction is already in its simplest form."
+    for text, gold in [
+        (prose_vials, "171"),
+        (prose_units, "80"),
+        (prose_dollars, "180"),
+        (prose_neg_frac, "-7/36"),
+        (prose_simplest, "7377/218"),
+    ]:
+        assert grade_math_completion(text, gold, require_box=False).is_correct is True
+        assert grade_math_completion(text, gold, require_box=True).is_correct is False
 
 
 def test_anti_multi_box_reward_hacking():

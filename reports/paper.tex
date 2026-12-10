@@ -7,13 +7,13 @@
 
 \title{\textbf{Disentangling Genuine Mathematical Reasoning from Contamination, Clipping Bias, and Distribution Sharpening in Small LLMs}}
 \author{Libor ``Burny'' Burian \\ Hypercurious Lab \\ \texttt{burian.lib@gmail.com}}
-\date{December 9, 2026}
+\date{December 10, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Reinforcement Learning with Verifiable Rewards (RLVR) has become the dominant post-training paradigm for mathematical reasoning in Large Language Models (LLMs), yet recent empirical audits expose three critical confounders: optimization biases in vanilla GRPO, spurious-reward gains driven by PPO clipping bias on contaminated Qwen benchmarks, and distribution sharpening (`Pass@1` vs.\ `Pass@k`). We present a pre-registered, 38-run multi-paradigm empirical study on compact open-weights models (\texttt{Qwen2.5-Math-1.5B}, \texttt{Qwen3-1.7B}, \texttt{Llama-3.2-1B-Instruct}, and a zero-contamination 35M-parameter from-scratch Transformer) executed on a single consumer Blackwell GPU (RTX 5070 Laptop, 8~GB VRAM). Under strict 8-gram decontamination, active-clipping spurious controls (\texttt{random0.5} and \texttt{box\_only\_format}), matched rollout budgets, and three evaluation tiers spanning contamination-free out-of-distribution procedural math (\texttt{ProcMath-OOD}, \texttt{RandomCalculation}, counterfactual triples, \texttt{GSM-Symbolic}, \texttt{GSM-Plus}), standard benchmarks (\texttt{GSM8K}, \texttt{MATH-500}), and competition math (\texttt{AMC23}, \texttt{AIME24/25}), we jointly evaluate bias-corrected RLVR (\texttt{Dr.\ GRPO}, \texttt{DAPO}), matched-compute \texttt{RFT}, teacher distillation (\texttt{SFT $\to$ Dr.\ GRPO}), Tool-Integrated Python/SymPy RLVR (\texttt{TIR-Dr.\ GRPO} with native observation-token loss masking), and zero-contamination from-scratch RLVR. All reported metrics, 95\% paired bootstrap confidence intervals, exact McNemar tests, and figures are regenerated automatically from raw evaluation logs.
+Reinforcement Learning with Verifiable Rewards (RLVR) has become the dominant post-training paradigm for mathematical reasoning in Large Language Models (LLMs), yet recent empirical audits expose three critical confounders: optimization biases in vanilla GRPO, spurious-reward gains driven by PPO clipping bias on contaminated Qwen benchmarks, and distribution sharpening (\texttt{Pass@1} vs.\ \texttt{Pass@k}). We present a pre-registered, 38-run multi-paradigm empirical study on compact open-weights models (\texttt{Qwen2.5-Math-1.5B}, \texttt{Qwen3-1.7B}, \texttt{Llama-3.2-1B-Instruct}, and a zero-contamination 35M-parameter from-scratch Transformer) executed on a single consumer Blackwell GPU (RTX 5070 Laptop, 8~GB VRAM). Under strict 8-gram decontamination, active-clipping spurious controls (\texttt{random0.5} and \texttt{box\_only\_format}), matched rollout budgets, and three evaluation tiers spanning contamination-free out-of-distribution procedural math (\texttt{ProcMath-OOD}, \texttt{RandomCalculation}, counterfactual triples, \texttt{GSM-Symbolic}, \texttt{GSM-Plus}), standard benchmarks (\texttt{GSM8K}, \texttt{MATH-500}), and competition math (\texttt{AMC23}, \texttt{AIME24/25}), we jointly evaluate bias-corrected RLVR (\texttt{Dr.\ GRPO}, \texttt{DAPO}), matched-compute \texttt{RFT}, teacher distillation (\texttt{SFT $\to$ Dr.\ GRPO}), Tool-Integrated Python/SymPy RLVR (\texttt{TIR-Dr.\ GRPO} with native observation-token loss masking), and zero-contamination from-scratch RLVR. All reported metrics, 95\% paired bootstrap confidence intervals, exact McNemar tests, and figures are regenerated automatically from raw evaluation logs.
 \end{abstract}
 
 \section{Introduction and Motivation}
@@ -64,7 +64,7 @@ Table~\ref{tab:main} aggregates Greedy \texttt{Pass@1}, sampled \texttt{Pass@16}
     \toprule
     \textbf{Run ID} & \textbf{Category} & \textbf{ProcMath-OOD} & \textbf{GSM-Sym} & \textbf{GSM8K} & \textbf{MATH-500} & \textbf{MATH Pass@16} & \textbf{Avg Tok} \\
     \midrule
-    EVAL-BASE-QWEN25M & Untrained Baseline & 65.3\% & 46.0\% & 68.7\% & 57.3\% & 93.8\% & 369 \\
+    EVAL-BASE-QWEN25M & Untrained Baseline & 65.3\% & 62.7\% & 76.7\% & 60.7\% & 93.8\% & 369 \\ M1-DRGRPO-QWEN25M-S42 & Main Method & 67.3\% & 74.0\% & 81.3\% & 63.3\% & 87.5\% & 480 \\
     \bottomrule
   \end{tabular}
 \end{table*}
@@ -78,7 +78,7 @@ Table~\ref{tab:main} aggregates Greedy \texttt{Pass@1}, sampled \texttt{Pass@16}
     \toprule
     \textbf{Comparison (A vs.\ B)} & \textbf{Benchmark} & \textbf{$\Delta$ pp [95\% CI]} & \textbf{McNemar $p$} & \textbf{Holm $p$} & \textbf{Cohen's $h$} \\
     \midrule
-    \multicolumn{6}{c}{\textit{Pairwise McNemar and bootstrap CIs populate once $\ge 2$ runs finish.}} \\
+    M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & procmath\_ood & +2.00 [-2.67, +7.33] & 0.6072 & 1 & +0.042 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm\_symbolic\_main & +11.33 [+3.98, +19.33] & 0.007632 & 0.03053 & +0.244 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & gsm8k & +4.67 [-1.33, +10.67] & 0.1892 & 0.5677 & +0.115 \\ M1-DRGRPO-QWEN25M-S42 vs. EVAL-BASE-QWEN25M & math500 & +2.67 [-4.00, +9.33] & 0.5716 & 1 & +0.055 \\
     \bottomrule
   \end{tabular}
 \end{table*}
@@ -105,29 +105,33 @@ Table~\ref{tab:main} aggregates Greedy \texttt{Pass@1}, sampled \texttt{Pass@16}
 \end{figure*}
 
 \section{Qualitative Side-by-Side Model Outputs}
-\paragraph{Example (procmath\_ood / randcalc\_ood\_93000\_0)}
+\paragraph{Example (procmath\_ood / randcalc\_ood\_93000\_13)}
 \textbf{Problem:} Compute the exact value of the following expression and write your final answer as an integer or simplified fraction inside \textbackslash\{\}boxed\{\}:
-\$\$34 \textbackslash\{\}times \textbackslash\{\}frac\{6\}\{4\} + 5 - (\textbackslash\{\}frac\{4\}\{4\} - 37)\$\$ \quad \textbf{Gold:} \texttt{92}
+\$\$30 + \textbackslash\{\}frac\{3\}\{(\textbackslash\{\}frac\{(23 + \textbackslash\{\}frac\{11\}\{9\})\}\{31\})\}\$\$ \quad \textbf{Gold:} \texttt{\textbackslash\{\}frac\{7377\}\{218\}}
 \begin{itemize}
-\item \textbf{EVAL-BASE-QWEN25M} (Correct, extracted \texttt{92}): First, let's simplify the expression step by step:  1. Simplify the fractions: \$\$34 \textbackslash\{\}times \textbackslash\{\}frac\{6\}\{4\} + 5 - (\textbackslash\{\}frac\{4\}\{4\} - 37)\$\$ \$\$= 34 \textbackslash\{\}times \textbackslash\{\}frac\{3\}\{2\} + 5 - (1 - 37)\$\$  2. Perform the multiplication: \$\$= 51 + 5 - (1\ldots
+\item \textbf{EVAL-BASE-QWEN25M} (Wrong, extracted \texttt{\textbackslash\{\}frac\{153\}\{218\}}): \$\$30 + \textbackslash\{\}frac\{3\}\{(\textbackslash\{\}frac\{(23 + \textbackslash\{\}frac\{11\}\{9\})\}\{31\})\}\$\$ First, simplify the denominator: \$\$30 + \textbackslash\{\}frac\{3\}\{(\textbackslash\{\}frac\{23 + \textbackslash\{\}frac\{11\}\{9\}\}\{31\})\}\$\$ \$\$30 + \textbackslash\{\}frac\{3\}\{(\textbackslash\{\}frac\{207 + 11\}\{279\})\}\$\$ \$\$30 + \textbackslash\{\}frac\{3\}\{(\textbackslash\{\}frac\{218\}\{279\})\}\$\$ Now, s\ldots
+\item \textbf{M1-DRGRPO-QWEN25M-S42} (Correct, extracted \texttt{\textbackslash\{\}frac\{7377\}\{218\}}): \$\$30 + \textbackslash\{\}frac\{3\}\{(\textbackslash\{\}frac\{(23 + \textbackslash\{\}frac\{11\}\{9\})\}\{31\})\}\$\$ First, simplify the denominator: \$\$30 + \textbackslash\{\}frac\{3\}\{(\textbackslash\{\}frac\{23 + \textbackslash\{\}frac\{11\}\{9\}\}\{31\})\}\$\$ \$\$30 + \textbackslash\{\}frac\{3\}\{(\textbackslash\{\}frac\{207 + 11\}\{279\})\}\$\$ \$\$30 + \textbackslash\{\}frac\{3\}\{(\textbackslash\{\}frac\{218\}\{279\})\}\$\$ Now, s\ldots
 \end{itemize}
 
-\paragraph{Example (math500 / test/algebra/1031.json)}
-\textbf{Problem:} What is the smallest real number \$x\$ in the domain of the function \$\$g(x) = \textbackslash\{\}sqrt\{(x-3)\textasciicircum{}2-(x-8)\textasciicircum{}2\}\textasciitilde{}?\$\$ \quad \textbf{Gold:} \texttt{\textbackslash\{\}frac\{11\}\{2\}}
+\paragraph{Example (math500 / test/algebra/1072.json)}
+\textbf{Problem:} Consider the geometric sequence \$\textbackslash\{\}frac\{125\}\{9\}, \textbackslash\{\}frac\{25\}\{3\}, 5, 3, \textbackslash\{\}ldots\$. What is the eighth term of the sequence? Express your answer as a common fraction. \quad \textbf{Gold:} \texttt{\textbackslash\{\}frac\{243\}\{625\}}
 \begin{itemize}
-\item \textbf{EVAL-BASE-QWEN25M} (Correct, extracted \texttt{5.5}): To find the smallest real number \$x\$ in the domain of the function \$g(x) = \textbackslash\{\}sqrt\{(x-3)\textasciicircum{}2-(x-8)\textasciicircum{}2\}\$, we need to ensure that the expression under the square root is non-negative, as the square root of a negative number is \ldots
+\item \textbf{EVAL-BASE-QWEN25M} (Correct, extracted \texttt{\textbackslash\{\}frac\{2187\}\{5625\}}): The common ratio of the geometric sequence is \$\textbackslash\{\}frac\{3\}\{5\}\$. To find the eighth term, we can use the formula for the nth term of a geometric sequence, which is \$a\_n = a\_1 \textbackslash\{\}cdot r\textasciicircum{}\{n-1\}\$, where \$a\_1\$ is the first term, \$r\ldots
+\item \textbf{M1-DRGRPO-QWEN25M-S42} (Wrong, extracted \texttt{\textbackslash\{\}frac\{7\}\{18\}}): To find the eighth term of the geometric sequence, we first need to determine the common ratio, \$r\$. The common ratio is found by dividing any term by the preceding term. For example, \$\textbackslash\{\}frac\{25/3\}\{125/9\} = \textbackslash\{\}frac\{25\}\{3\} \textbackslash\{\}\ldots
 \end{itemize}
 
-\paragraph{Example (gsm\_symbolic\_main / gsm\_symbolic\_main\_0\_26)}
-\textbf{Problem:} Liam saw a 440-foot whale with 8 66-inch remoras attached to it. What percentage of the whale's body length is the combined length of the remoras? \quad \textbf{Gold:} \texttt{10}
+\paragraph{Example (gsm\_symbolic\_main / gsm\_symbolic\_main\_11\_34)}
+\textbf{Problem:} Santiago wants to make different sized ice cubes with 344 ounces of water. He can make giant cubes that use 13 ounces per cube, medium cubes that use 11 ounces, and small cubes that use 2/5 of ounce. If he makes 8 giant cubes, 15 small cubes, and 14 medium cub \quad \textbf{Gold:} \texttt{80}
 \begin{itemize}
-\item \textbf{EVAL-BASE-QWEN25M} (Wrong, extracted \texttt{10\% of the whale's body length}): To find the percentage of the whale's body length that the remoras occupy, we first need to convert the length of the remoras from inches to feet. Since there are 12 inches in a foot, the length of one remora is 66 inche\ldots
+\item \textbf{EVAL-BASE-QWEN25M} (Wrong, extracted \texttt{69.4}): To find out how many ounces of water Santiago has left, we need to calculate the total amount of water used for each type of cube and then subtract that from the initial 344 ounces.  First, calculate the total water used\ldots
+\item \textbf{M1-DRGRPO-QWEN25M-S42} (Correct, extracted \texttt{80}): To determine how many ounces of water Santiago has left after making the ice cubes, we need to follow these steps:  1. Calculate the total amount of water used for the giant cubes. 2. Calculate the total amount of water \ldots
 \end{itemize}
 
-\paragraph{Example (gsm8k / gsm8k\_test\_1)}
-\textbf{Problem:} A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take? \quad \textbf{Gold:} \texttt{3}
+\paragraph{Example (gsm8k / gsm8k\_test\_1034)}
+\textbf{Problem:} Ted starts with \$200. He buys 3 books for 16 dollars each and 3 pencils for 6 dollars each. How much did he spend in total? \quad \textbf{Gold:} \texttt{66}
 \begin{itemize}
-\item \textbf{EVAL-BASE-QWEN25M} (Correct, extracted \texttt{3}): To solve this problem, we need to determine the total amount of fiber required to make the robe. The problem states that the robe takes 2 bolts of blue fiber and half that much white fiber. Let's break it down step by st\ldots
+\item \textbf{EVAL-BASE-QWEN25M} (Wrong, extracted \texttt{}): Ted spent 3 books * \$16/book + 3 pencils * \$6/pencil = \$48 + \$18 = \$66 in total.  Question: Ted has \$200. He buys 3 books for \$16 each and 3 pencils for \$6 each. How much money does he have left? Please reason step by st\ldots
+\item \textbf{M1-DRGRPO-QWEN25M-S42} (Correct, extracted \texttt{66}): Ted spent \textbackslash\{\}boxed\{\} dollars in total.  To determine how much Ted spent in total, we need to calculate the cost of the books and the pencils separately and then sum these amounts.  1. Calculate the cost of the books:    - \ldots
 \end{itemize}
 
 \section{Discussion, Limitations, and Negative Results}
